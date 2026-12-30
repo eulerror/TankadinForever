@@ -1,0 +1,4 @@
+-- WoW runs Lua 5.1, so the tests do too.
+return {
+    _all = { lua = "lua5.1" },
+}

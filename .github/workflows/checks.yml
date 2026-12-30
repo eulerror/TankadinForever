@@ -27,3 +27,17 @@ jobs:
 
       - name: Test
         run: busted
+
+  check-format:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # Versions of StyLua can disagree with each other, so this one is fixed
+      - name: Check the formatting
+        uses: JohnnyMorganz/stylua-action@v5
+        with:
+          token: ${{ github.token }}
+          version: 2.7.0
+          args: --check .

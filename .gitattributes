@@ -1,0 +1,2 @@
+# StyLua expects Unix line endings, and Git on Windows changes them by default
+*.lua text eol=lf

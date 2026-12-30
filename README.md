@@ -51,6 +51,8 @@ The files share one table, called `ns`. Anything one file needs from another goe
 
 [Open an issue](https://github.com/eulerror/TankadinForever/issues) and tell me what you saw. Ideas are welcome too.
 
+Want to fix it yourself? The [contributing guide](CONTRIBUTING.md) gets you started.
+
 ## License
 
 [MIT](LICENSE), so do what you like with it.

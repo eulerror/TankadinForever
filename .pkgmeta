@@ -3,5 +3,10 @@ package-as: TankadinForever
 # Files that start with a dot are left out already. Keep comments off the
 # lines below: the packager reads one as part of the name.
 ignore:
+  - README.md
   - spec
   - stylua.toml
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

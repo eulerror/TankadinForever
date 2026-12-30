@@ -1,0 +1,16 @@
+# Changelog
+
+What's new in each version, for the people playing with it.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything up to 0.3.3 is the old version on [CurseForge](https://www.curseforge.com/wow/addons/tankadin-forever).
+
+## [Unreleased]
+
+### Added
+
+- Your settings are saved between sessions ([#2](https://github.com/eulerror/TankadinForever/issues/2))
+- The addon loads on paladins, and stays asleep on everyone else ([#1](https://github.com/eulerror/TankadinForever/issues/1))
+
+[Unreleased]: https://github.com/eulerror/TankadinForever/commits/main

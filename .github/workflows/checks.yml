@@ -56,9 +56,6 @@ jobs:
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
-        with:
-          # The packager lists the commits in a changelog, so it needs them all
-          fetch-depth: 0
 
       # -d is for building the zip without uploading it anywhere
       - name: Build the download

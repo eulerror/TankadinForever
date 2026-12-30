@@ -1,0 +1,56 @@
+# Tankadin Forever
+
+[![Checks](https://github.com/eulerror/TankadinForever/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/eulerror/TankadinForever/actions/workflows/checks.yml)
+
+Can the boss crit me? Can it crush me? How many hits do I have before the healer starts typing in caps?
+
+Tankadin Forever is a little panel for protection paladins on World of Warcraft: Forever that tells you before you pull. If you remember the old Tankadin WeakAura from Burning Crusade, that's where the idea comes from.
+
+## I just want to tank
+
+Get it from [CurseForge](https://www.curseforge.com/wow/addons/tankadin-forever). It shows you:
+
+- Your miss, dodge, parry and block
+- How much defense you still need before you can't be crit
+- How close you are to pushing crushing blows off the table
+- Your armor, block value and effective health
+- Your Holy damage and hit, for threat
+- A big warning when Righteous Fury drops, before the mage finds out for you
+
+It's all worked out against your target's level, so it's just as handy in the Deadmines as it is in front of Ragnaros. That's also why it won't match your character sheet, which assumes you're fighting something your own level.
+
+## So what's in here?
+
+The same addon, rebuilt from scratch, one piece at a time. **There's no panel in this version yet.** So far it loads, remembers your settings and stands there looking shiny. Stick with CurseForge until 1.0, and see the [milestones](https://github.com/eulerror/TankadinForever/milestones) for what's coming.
+
+It only wakes up on paladins. Your other characters won't even know it's there.
+
+## Trying it anyway
+
+It uses the same folder as the CurseForge version, so move that one out of `AddOns` first. Then, with WoW closed:
+
+```shell
+cd "<your WoW folder>\_forever_\Interface\AddOns"
+git clone https://github.com/eulerror/TankadinForever.git
+```
+
+Log in on your paladin and type `/dump Tankadin.version`. If you get a version number back, it's working. To update, run `git pull` in that folder and restart the game.
+
+## Poking around in the code
+
+| File | What it does |
+| --- | --- |
+| `TankadinForever.toc` | Tells WoW which files to load, and in what order |
+| `Core/Init.lua` | Runs first, and goes back to sleep if you're not a paladin |
+| `Core/Settings.lua` | The default settings, and loading the ones you saved |
+| `spec/` | Tests that run outside the game |
+
+The files share one table, called `ns`. Anything one file needs from another goes in there.
+
+## Something look wrong?
+
+[Open an issue](https://github.com/eulerror/TankadinForever/issues) and tell me what you saw. Ideas are welcome too.
+
+## License
+
+[MIT](LICENSE), so do what you like with it.

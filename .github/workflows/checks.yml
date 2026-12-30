@@ -50,3 +50,29 @@ jobs:
 
       - name: Look for mistakes
         uses: lunarmodules/luacheck@v1.2.0
+
+  build-download:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          # The packager lists the commits in a changelog, so it needs them all
+          fetch-depth: 0
+
+      # -d is for building the zip without uploading it anywhere
+      - name: Build the download
+        uses: BigWigsMods/packager@v2.7.0
+        with:
+          args: -d
+
+      # A missing file breaks the addon, and an extra one doesn't belong in a
+      # player's AddOns folder. The .toc lists the files that should be there.
+      - name: Check what's in it
+        run: |
+          {
+            printf '%s\n' CHANGELOG.md LICENSE TankadinForever.toc
+            grep '^[^#]*\.lua' TankadinForever.toc | tr -d '\r' | tr '\\' '/'
+          } | sed 's|^|TankadinForever/|' | sort > expected.txt
+          unzip -Z1 .release/*.zip | grep -v '/$' | sort > actual.txt
+          diff expected.txt actual.txt

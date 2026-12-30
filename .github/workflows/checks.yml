@@ -41,3 +41,12 @@ jobs:
           token: ${{ github.token }}
           version: 2.7.0
           args: --check .
+
+  check-code:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Look for mistakes
+        uses: lunarmodules/luacheck@v1.2.0

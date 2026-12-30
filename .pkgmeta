@@ -3,6 +3,7 @@ package-as: TankadinForever
 # Files that start with a dot are left out already. Keep comments off the
 # lines below: the packager reads one as part of the name.
 ignore:
+  - CONTRIBUTING.md
   - README.md
   - spec
   - stylua.toml

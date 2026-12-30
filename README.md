@@ -1,6 +1,7 @@
 # Tankadin Forever
 
 [![Checks](https://github.com/eulerror/TankadinForever/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/eulerror/TankadinForever/actions/workflows/checks.yml)
+[![Release](https://img.shields.io/github/v/release/eulerror/TankadinForever)](https://github.com/eulerror/TankadinForever/releases/latest)
 
 Can the boss crit me? Can it crush me? How many hits do I have before the healer starts typing in caps?
 

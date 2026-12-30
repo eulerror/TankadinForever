@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Tankadin Forever
+## Notes: Tanking stat sheet for protection paladins.
+## Author: Daniel Contreras
+## Version: 0.1.0-dev
+## IconTexture: Interface\Icons\Spell_Holy_SealOfFury
+
+Core\Init.lua

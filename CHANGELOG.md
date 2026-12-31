@@ -10,6 +10,7 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 ### Added
 
+- Drag the panel wherever you like, and it stays there ([#15](https://github.com/eulerror/TankadinForever/issues/15))
 - A panel with your miss, dodge, parry and block, measured against your target's level ([#14](https://github.com/eulerror/TankadinForever/issues/14))
 
 ## [0.1.0] - 2026-12-30

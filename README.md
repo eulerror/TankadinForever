@@ -35,7 +35,7 @@ cd "<your WoW folder>\_forever_\Interface\AddOns"
 git clone https://github.com/eulerror/TankadinForever.git
 ```
 
-Log in on your paladin, and the panel shows up to the right of your character. To update, run `git pull` in that folder and restart the game.
+Log in on your paladin, and the panel shows up to the right of your character. Drag it wherever you like. To update, run `git pull` in that folder and restart the game.
 
 ## Poking around in the code
 

@@ -4,6 +4,19 @@ local wow = {}
 
 local frames
 
+-- What the game hands over when it hides a number. Doing maths on it, comparing
+-- it or joining it to text is an error, like in the game.
+local hidden = {}
+for _, operation in ipairs({ "add", "sub", "mul", "div", "unm", "lt", "le", "concat" }) do
+    hidden["__" .. operation] = function()
+        error("the addon used a hidden value")
+    end
+end
+
+function wow.hiddenValue()
+    return setmetatable({}, hidden)
+end
+
 local function createFrame()
     local frame = { events = {} }
     function frame:RegisterEvent(event)
@@ -28,6 +41,9 @@ function wow.loadAddon(class)
     _G.CreateFrame = createFrame
     _G.UnitClass = function()
         return "The class name in the player's language", class
+    end
+    _G.issecretvalue = function(value)
+        return getmetatable(value) == hidden
     end
     _G.C_AddOns = {
         GetAddOnMetadata = function()

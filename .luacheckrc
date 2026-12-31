@@ -14,6 +14,7 @@ read_globals = {
     "C_AddOns",
     "CreateFrame",
     "UnitClass",
+    "issecretvalue",
 }
 
 files["spec"] = { std = "+busted" }

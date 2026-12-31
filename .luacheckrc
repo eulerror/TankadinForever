@@ -18,12 +18,14 @@ read_globals = {
     "GetBlockChance",
     "GetDodgeChance",
     "GetParryChance",
+    "UIParent",
     "UnitCanAttack",
     "UnitClass",
     "UnitClassification",
     "UnitDefenseSkill",
     "UnitIsDead",
     "UnitLevel",
+    "UnitName",
     "issecretvalue",
 }
 

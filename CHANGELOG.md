@@ -8,6 +8,8 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Added
 
 - Each release comes with a zip you can unpack straight into `AddOns` ([#63](https://github.com/eulerror/TankadinForever/issues/63))
@@ -21,5 +23,6 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 - Your settings are saved between sessions ([#2](https://github.com/eulerror/TankadinForever/issues/2))
 - The addon loads on paladins, and stays asleep on everyone else ([#1](https://github.com/eulerror/TankadinForever/issues/1))
 
-[Unreleased]: https://github.com/eulerror/TankadinForever/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/eulerror/TankadinForever/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/eulerror/TankadinForever/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eulerror/TankadinForever/releases/tag/v0.1.0

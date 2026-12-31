@@ -46,6 +46,7 @@ Log in on your paladin and type `/dump Tankadin.version`. If you get a version n
 | `Core/Settings.lua` | The default settings, and loading the ones you saved |
 | `Core/Stats.lua` | Reads your stats, and remembers them when the game hides them in a fight |
 | `Core/Opponent.lua` | Picks the level your numbers are measured against |
+| `Core/AttackTable.lua` | Works out miss, dodge, parry and block against that level |
 | `spec/` | Tests that run outside the game |
 
 The files share one table, called `ns`. Anything one file needs from another goes in there.

@@ -30,3 +30,22 @@ function ns.readDefense()
     local _, bonus = UnitDefenseSkill("player")
     return ns.readStat("defense", rank), ns.readStat("defenseBonus", bonus)
 end
+
+-- Returns what your character sheet says. A number is nil if the game has been
+-- hiding it since you logged in.
+function ns.readSheet()
+    local rank, bonus = ns.readDefense()
+
+    -- Only read block with a shield on. If you swap one in during a fight, you
+    -- want the block you had with it, not a zero.
+    local block = 0
+    if C_PaperDollInfo.OffhandHasShield() then block = ns.readStat("block", GetBlockChance()) end
+
+    return {
+        level = ns.readStat("level", UnitLevel("player")),
+        defense = rank and bonus and rank + bonus,
+        dodge = ns.readStat("dodge", GetDodgeChance()),
+        parry = ns.readStat("parry", GetParryChance()),
+        block = block,
+    }
+end

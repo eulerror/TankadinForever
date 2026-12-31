@@ -90,3 +90,46 @@ describe("reading defense", function()
         assert.same({ 300, 40 }, { ns.readDefense() })
     end)
 end)
+
+describe("reading the character sheet", function()
+    local ns
+
+    before_each(function()
+        ns = wow.loadAddon("PALADIN")
+        wow.setLevel(60)
+        wow.setDefense({ rank = 300 }, 40)
+        wow.setChances({ dodge = 10, parry = 12, block = 20 })
+        wow.setShield(true)
+    end)
+
+    it("collects the numbers, with defense added up", function()
+        assert.same(
+            { level = 60, defense = 340, dodge = 10, parry = 12, block = 20 },
+            ns.readSheet()
+        )
+    end)
+
+    it("has no block without a shield", function()
+        wow.setShield(false)
+        assert.equal(0, ns.readSheet().block)
+    end)
+
+    it("remembers your block when you swap the shield back in during a fight", function()
+        ns.readSheet()
+        wow.setShield(false)
+        wow.setChances({ dodge = 10, parry = 12, block = 0 })
+        ns.readSheet()
+
+        wow.setShield(true)
+        wow.setChances({ dodge = 10, parry = 12, block = wow.hiddenValue() })
+        assert.equal(20, ns.readSheet().block)
+    end)
+
+    it("leaves out what the game has always hidden", function()
+        local hidden = wow.hiddenValue()
+        wow.setDefense({ rank = 300 }, hidden)
+        wow.setChances({ dodge = hidden, parry = hidden, block = hidden })
+
+        assert.same({ level = 60 }, ns.readSheet())
+    end)
+end)

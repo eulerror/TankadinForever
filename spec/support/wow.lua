@@ -76,18 +76,39 @@ function wow.setDefense(skill, bonus)
     end
 end
 
+-- The chances on your character sheet: dodge, parry and block.
+function wow.setChances(chances)
+    _G.GetDodgeChance = function()
+        return chances.dodge
+    end
+    _G.GetParryChance = function()
+        return chances.parry
+    end
+    _G.GetBlockChance = function()
+        return chances.block
+    end
+end
+
+function wow.setShield(equipped)
+    _G.C_PaperDollInfo = {
+        OffhandHasShield = function()
+            return equipped
+        end,
+    }
+end
+
 function wow.setLevel(level)
     myLevel = level
+    _G.UnitLevel = function(who)
+        if who == "player" then return myLevel end
+        return target and target.level or 0
+    end
 end
 
 -- Your target, like { level = 58 }, or nil for none. It's a hostile mob that's
 -- alive, unless you add friendly, dead or kind. Any of them can be hidden.
 function wow.setTarget(unit)
     target = unit
-    _G.UnitLevel = function(who)
-        if who == "player" then return myLevel end
-        return target and target.level or 0
-    end
     _G.UnitClassification = function()
         return target and target.kind or "normal"
     end

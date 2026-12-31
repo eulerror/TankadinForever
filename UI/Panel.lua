@@ -22,12 +22,31 @@ local function addText(line, side, font)
     return text
 end
 
+-- Lets you drag the panel, and saves where you drop it.
+local function makeMovable()
+    panel:SetMovable(true)
+    panel:SetClampedToScreen(true) -- so you can't lose it off the edge
+    panel:EnableMouse(true)
+    panel:RegisterForDrag("LeftButton")
+
+    panel:SetScript("OnDragStart", function()
+        if not ns.db.locked then panel:StartMoving() end
+    end)
+    panel:SetScript("OnDragStop", function()
+        panel:StopMovingOrSizing()
+        -- The game now measures from the nearest corner of the screen
+        local point, _, screenPoint, x, y = panel:GetPoint()
+        ns.db.point = { point, screenPoint, x, y }
+    end)
+end
+
 local function buildPanel()
     panel = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     panel:SetSize(WIDTH, 2 * PADDING + (2 + #CHANCES) * LINE_HEIGHT)
     panel:SetScale(ns.db.scale)
     local point, screenPoint, x, y = unpack(ns.db.point)
     panel:SetPoint(point, UIParent, screenPoint, x, y)
+    makeMovable()
 
     panel:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8x8",

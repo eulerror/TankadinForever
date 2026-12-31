@@ -1,0 +1,38 @@
+name: Release
+
+# Pushing a version tag builds the addon and puts the zip in a draft release.
+# Nobody else sees a draft, so there's time to write the notes and publish it.
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  draft-release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # for creating the release
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Check that the .toc has the same version
+        run: |
+          version=$(sed -n 's/^## Version: *//p' TankadinForever.toc | tr -d '\r')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the .toc says $version"
+            exit 1
+          fi
+
+      # Without -d, the packager publishes the release itself, with the whole
+      # changelog as the notes
+      - name: Build the download
+        uses: BigWigsMods/packager@v2.7.0
+        with:
+          args: -d
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" .release/*.zip \
+            --draft --verify-tag --title "$GITHUB_REF_NAME" --notes ""

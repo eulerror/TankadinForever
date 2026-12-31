@@ -11,7 +11,22 @@ local lastKnown = {}
 function ns.readStat(name, value)
     -- This has to come first. Even "if value then" is an error on a hidden one.
     if issecretvalue(value) then return lastKnown[name] end
+    -- Sometimes the game has no answer. That's no reason to forget the last one.
+    if value == nil then return lastKnown[name] end
 
     lastKnown[name] = value
     return value
+end
+
+local DEFENSE = 95 -- its number in the skill list
+
+-- Returns your defense skill, and the bonus from gear and talents on top.
+-- They're the two numbers in your skill window, like 300 and +40.
+function ns.readDefense()
+    local skill = C_SkillInfo.GetSkillLineInfoByID(DEFENSE)
+    local rank
+    if not issecretvalue(skill) and skill then rank = skill.rank end
+
+    local _, bonus = UnitDefenseSkill("player")
+    return ns.readStat("defense", rank), ns.readStat("defenseBonus", bonus)
 end

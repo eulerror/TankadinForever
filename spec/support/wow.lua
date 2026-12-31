@@ -4,10 +4,10 @@ local wow = {}
 
 local frames
 
--- What the game hands over when it hides a number. Doing maths on it, comparing
--- it or joining it to text is an error, like in the game.
+-- What the game hands over when it hides something. Doing maths on it, comparing
+-- it, joining it to text or looking inside it is an error, like in the game.
 local hidden = {}
-for _, operation in ipairs({ "add", "sub", "mul", "div", "unm", "lt", "le", "concat" }) do
+for _, operation in ipairs({ "add", "sub", "mul", "div", "unm", "lt", "le", "concat", "index" }) do
     hidden["__" .. operation] = function()
         error("the addon used a hidden value")
     end
@@ -60,6 +60,19 @@ function wow.loadAddon(class)
         end
     end
     return ns
+end
+
+-- What the game says about your defense: the entry in the skill list, and the
+-- bonus on top. Either can be hidden, and the entry can be missing.
+function wow.setDefense(skill, bonus)
+    _G.C_SkillInfo = {
+        GetSkillLineInfoByID = function(id)
+            if id == 95 then return skill end
+        end,
+    }
+    _G.UnitDefenseSkill = function()
+        return 0, bonus
+    end
 end
 
 -- Sends an event to every frame that listens for it.

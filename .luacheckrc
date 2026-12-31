@@ -12,8 +12,10 @@ globals = {
 -- Forever doesn't have everything Classic has.
 read_globals = {
     "C_AddOns",
+    "C_SkillInfo",
     "CreateFrame",
     "UnitClass",
+    "UnitDefenseSkill",
     "issecretvalue",
 }
 

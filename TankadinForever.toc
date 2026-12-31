@@ -9,3 +9,4 @@
 Core\Init.lua
 Core\Settings.lua
 Core\Stats.lua
+Core\Opponent.lua

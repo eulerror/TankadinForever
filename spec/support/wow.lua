@@ -3,6 +3,7 @@
 local wow = {}
 
 local frames
+local myLevel, target
 
 -- What the game hands over when it hides something. Doing maths on it, comparing
 -- it, joining it to text or looking inside it is an error, like in the game.
@@ -72,6 +73,31 @@ function wow.setDefense(skill, bonus)
     }
     _G.UnitDefenseSkill = function()
         return 0, bonus
+    end
+end
+
+function wow.setLevel(level)
+    myLevel = level
+end
+
+-- Your target, like { level = 58 }, or nil for none. It's a hostile mob that's
+-- alive, unless you add friendly, dead or kind. Any of them can be hidden.
+function wow.setTarget(unit)
+    target = unit
+    _G.UnitLevel = function(who)
+        if who == "player" then return myLevel end
+        return target and target.level or 0
+    end
+    _G.UnitClassification = function()
+        return target and target.kind or "normal"
+    end
+    _G.UnitIsDead = function()
+        return target and target.dead or false
+    end
+    _G.UnitCanAttack = function()
+        if not target then return false end
+        if issecretvalue(target.friendly) then return target.friendly end
+        return not target.friendly
     end
 end
 

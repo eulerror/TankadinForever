@@ -14,8 +14,12 @@ read_globals = {
     "C_AddOns",
     "C_SkillInfo",
     "CreateFrame",
+    "UnitCanAttack",
     "UnitClass",
+    "UnitClassification",
     "UnitDefenseSkill",
+    "UnitIsDead",
+    "UnitLevel",
     "issecretvalue",
 }
 

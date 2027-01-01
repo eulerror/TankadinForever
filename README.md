@@ -18,7 +18,7 @@ Get it from [CurseForge](https://www.curseforge.com/wow/addons/tankadin-forever)
 - Your Holy damage and hit, for threat
 - A big warning when Righteous Fury drops, before the mage finds out for you
 
-It's all worked out against your target's level, so it's just as handy in the Deadmines as it is in front of Ragnaros. That's also why it won't match your character sheet, which assumes you're fighting something your own level. Hover over the panel to see both.
+It's all worked out against your target's level, so it's just as handy in the Deadmines as it is in front of Onyxia. That's also why it won't match your character sheet, which assumes you're fighting something your own level. Hover over the panel to see both.
 
 ## So what's in here?
 

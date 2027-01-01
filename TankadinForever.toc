@@ -15,4 +15,5 @@ Core\AttackTable.lua
 Core\Toughness.lua
 UI\Tooltip.lua
 UI\Icons.lua
+UI\FuryWarning.lua
 UI\Panel.lua

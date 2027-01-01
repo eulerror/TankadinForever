@@ -12,4 +12,5 @@ Core\Stats.lua
 Core\Opponent.lua
 Core\AttackTable.lua
 Core\Toughness.lua
+UI\Tooltip.lua
 UI\Panel.lua

@@ -18,7 +18,7 @@ Get it from [CurseForge](https://www.curseforge.com/wow/addons/tankadin-forever)
 - Your Holy damage and hit, for threat
 - A big warning when Righteous Fury drops, before the mage finds out for you
 
-It's all worked out against your target's level, so it's just as handy in the Deadmines as it is in front of Ragnaros. That's also why it won't match your character sheet, which assumes you're fighting something your own level.
+It's all worked out against your target's level, so it's just as handy in the Deadmines as it is in front of Ragnaros. That's also why it won't match your character sheet, which assumes you're fighting something your own level. Hover over the panel to see both.
 
 ## So what's in here?
 
@@ -52,6 +52,7 @@ git clone https://github.com/eulerror/TankadinForever.git
 | `Core/Opponent.lua` | Picks who your numbers are measured against |
 | `Core/AttackTable.lua` | Works out miss, dodge, parry, block, crit and the crush cap against that level |
 | `Core/Toughness.lua` | Works out how much damage your armor stops, and your effective health |
+| `UI/Tooltip.lua` | Shows your character sheet's numbers when you hover over the panel |
 | `UI/Panel.lua` | Draws the panel, and keeps it up to date |
 | `spec/` | Tests that run outside the game |
 

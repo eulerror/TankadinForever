@@ -3,6 +3,7 @@ local wow = require("spec.support.wow")
 describe("your block with Holy Shield", function()
     local ns, redraws
     local up, down = { [20928] = {} }, {}
+    local redoubt = { [20128] = {} }
 
     -- Out of a fight, the game shows your block and your buffs
     local function show(buffs, block)
@@ -118,6 +119,49 @@ describe("your block with Holy Shield", function()
     it("knows your usual block even if you logged in with it up", function()
         show(up, 50)
         assert.equal(20, hide())
+    end)
+
+    it("doesn't save Redoubt as part of your usual block", function()
+        show(down, 20)
+        hide()
+        -- The fight is over, and Redoubt is still up
+        show(redoubt, 50)
+        wow.wait(1)
+        assert.equal(50, show(redoubt, 50))
+
+        assert.equal(20, hide())
+        cast(20928)
+        assert.equal(50, ns.readBlock())
+    end)
+
+    it("waits for your block to catch up when Redoubt runs out", function()
+        show(down, 20)
+        show(redoubt, 50)
+        wow.wait(5)
+        assert.equal(20, show(down, 50))
+        wow.wait(0.2)
+        show(down, 20)
+        assert.equal(20, hide())
+    end)
+
+    it("isn't fooled when Redoubt runs out just before the fight ends", function()
+        show(down, 20)
+        hide()
+        wow.wait(30)
+        assert.equal(20, show(down, 50))
+        wow.wait(0.2)
+        show(down, 20)
+        assert.equal(20, hide())
+    end)
+
+    it("doesn't guess your usual block when you log in with Redoubt up", function()
+        assert.equal(50, show(redoubt, 50))
+        assert.is_nil(hide())
+    end)
+
+    it("doesn't guess it with both up either", function()
+        assert.equal(80, show({ [20928] = {}, [20128] = {} }, 80))
+        assert.is_nil(hide())
     end)
 
     it("ignores your other spells", function()

@@ -40,7 +40,7 @@ function ns.readSheet()
     -- want the block you had with it, not a zero.
     local block, blockValue = 0, 0
     if C_PaperDollInfo.OffhandHasShield() then
-        block = ns.readStat("block", GetBlockChance())
+        block = ns.readBlock()
         blockValue = ns.readStat("blockValue", GetShieldBlock())
     end
 

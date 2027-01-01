@@ -10,6 +10,7 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 ### Added
 
+- The panel counts Holy Shield's 30% block in a fight too, for ten seconds after you cast it ([#27](https://github.com/eulerror/TankadinForever/issues/27))
 - A Holy Shield icon that shows the time and charges left, and the cooldown while it's down ([#26](https://github.com/eulerror/TankadinForever/issues/26))
 - A warning when Righteous Fury drops. You hear it right away, even in the middle of a fight ([#25](https://github.com/eulerror/TankadinForever/issues/25))
 - An icon above the panel that turns red when Righteous Fury is down, even in the middle of a fight ([#24](https://github.com/eulerror/TankadinForever/issues/24))

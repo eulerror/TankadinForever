@@ -4,7 +4,7 @@ local wow = {}
 
 local frames
 local myLevel, target
-local sounds, texts, timers
+local sounds, texts, timers, clock
 
 -- What the game hands over when it hides something. Doing maths on it, comparing
 -- it, joining it to text or looking inside it is an error, like in the game.
@@ -42,6 +42,7 @@ local function createFrame()
     function frame:RegisterEvent(event)
         self.events[event] = true
     end
+    frame.RegisterUnitEvent = frame.RegisterEvent
     function frame:UnregisterEvent(event)
         self.events[event] = nil
     end
@@ -60,7 +61,10 @@ end
 -- Returns the table they share.
 function wow.loadAddon(class)
     frames = {}
-    sounds, texts, timers = {}, {}, {}
+    sounds, texts, timers, clock = {}, {}, {}, 0
+    _G.GetTime = function()
+        return clock
+    end
     _G.Tankadin = nil
     _G.TankadinDB = nil
     _G.CreateFrame = createFrame
@@ -84,6 +88,9 @@ function wow.loadAddon(class)
             end
             table.insert(timers, timer)
             return timer
+        end,
+        After = function(seconds, run)
+            table.insert(timers, { left = seconds, run = run })
         end,
     }
 
@@ -188,6 +195,7 @@ end
 
 -- Lets time pass, for the timers.
 function wow.wait(seconds)
+    clock = clock + seconds
     for _, timer in ipairs(timers) do
         if timer.left then
             timer.left = timer.left - seconds

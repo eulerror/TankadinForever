@@ -27,6 +27,7 @@ read_globals = {
     "GetDodgeChance",
     "GetParryChance",
     "GetShieldBlock",
+    "GetTime",
     "UIParent",
     "UnitArmor",
     "UnitCanAttack",

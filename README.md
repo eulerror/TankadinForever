@@ -49,6 +49,7 @@ git clone https://github.com/eulerror/TankadinForever.git
 | `Core/Init.lua` | Runs first, and goes back to sleep if you're not a paladin |
 | `Core/Settings.lua` | The default settings, and loading the ones you saved |
 | `Core/Stats.lua` | Reads your stats, and remembers them when the game hides them in a fight |
+| `Core/Buffs.lua` | Finds out if Righteous Fury, Holy Shield and Redoubt are up |
 | `Core/Opponent.lua` | Picks who your numbers are measured against |
 | `Core/AttackTable.lua` | Works out miss, dodge, parry, block, crit and the crush cap against that level |
 | `Core/Toughness.lua` | Works out how much damage your armor stops, and your effective health |

@@ -117,6 +117,22 @@ function wow.setHealth(health)
     end
 end
 
+-- The buffs on you, by number, like { [25780] = {} }. When the game hides them, it
+-- acts as if you had none.
+function wow.setBuffs(buffs, options)
+    local isHidden = options and options.hidden or false
+    _G.C_Secrets = {
+        ShouldSpellAuraBeSecret = function()
+            return isHidden
+        end,
+    }
+    _G.C_UnitAuras = {
+        GetPlayerAuraBySpellID = function(id)
+            if not isHidden then return buffs[id] end
+        end,
+    }
+end
+
 function wow.setLevel(level)
     myLevel = level
     _G.UnitLevel = function(who)

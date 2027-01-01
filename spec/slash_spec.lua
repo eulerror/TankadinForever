@@ -13,12 +13,21 @@ describe("typing /tkd debug", function()
         wow.setArmor(5000)
         wow.setHealth(4000)
         wow.setBuffs({})
+        wow.setTalents({ protection = { [20468] = 3, [20127] = 5 }, retribution = { [20060] = 2 } })
     end)
 
     it("says which version you have, and who you're measured against", function()
         local said = wow.type("/tkd debug")
         assert.truthy(said:find("version 1.2.3", 1, true))
         assert.truthy(said:find("you're level 60, against level 62 Stitches", 1, true))
+    end)
+
+    it("says where your talent points are", function()
+        local expected = "talents: 0 holy, 8 protection, 2 retribution, with 3 in Improved"
+        assert.truthy(wow.type("/tkd debug"):find(expected, 1, true))
+
+        wow.setTalents(nil)
+        assert.truthy(wow.type("/tkd debug"):find("talents: none that I can read", 1, true))
     end)
 
     it("lists what's hidden now, and what has been since you logged in", function()

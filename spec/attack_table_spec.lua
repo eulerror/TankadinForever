@@ -32,6 +32,25 @@ describe("the attack table", function()
         assertChances({ miss = 10, dodge = 9.4, parry = 11.4, block = 19.4 }, 63)
     end)
 
+    it("can still crit you at 439 defense against a boss, but not at 440", function()
+        sheet.defense = 439
+        assertChances({ crit = 0.04, missingDefense = 1 }, 63)
+
+        sheet.defense = 440
+        local values = ns.attackTable(sheet, 63)
+        assert.equal(0, values.crit)
+        assert.equal(0, values.missingDefense)
+    end)
+
+    it("crits more the higher the mob is", function()
+        assertChances({ crit = 5, missingDefense = 125 }, 60)
+        assertChances({ crit = 5.6, missingDefense = 140 }, 63)
+    end)
+
+    it("doesn't go below zero with defense to spare", function()
+        assertChances({ crit = 0, missingDefense = 0 }, 20)
+    end)
+
     it("never goes below zero", function()
         sheet.dodge = 0.3
         assertChances({ dodge = 0 }, 63)
@@ -48,6 +67,8 @@ describe("the attack table", function()
         local chances = ns.attackTable(sheet, 60)
         assert.is_nil(chances.miss)
         assert.is_nil(chances.dodge)
+        assert.is_nil(chances.crit)
+        assert.is_nil(chances.missingDefense)
         assert.equal(12, chances.parry)
     end)
 

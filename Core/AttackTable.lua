@@ -1,9 +1,12 @@
--- Works out how often a mob's swing misses, or gets dodged, parried or blocked.
+-- Works out how a mob's swings land: miss, dodge, parry, block or crit.
 local _, ns = ...
 if ns.dormant then return end
 
 local PER_POINT = 0.04 -- what one point of skill is worth, in percent
-local BASE_MISS = 5 -- how often a mob misses you if its skill equals your defense
+-- How often a mob misses or crits you if its skill equals your defense
+local BASE_MISS, BASE_CRIT = 5, 5
+-- This much defense above the mob's skill takes the whole 5% crit away
+local CRIT_CAP = BASE_CRIT / PER_POINT
 
 -- The character sheet assumes a mob of your own level. A higher one has more
 -- skill, so it takes a bit off each chance.
@@ -28,5 +31,8 @@ function ns.attackTable(sheet, opponentLevel)
         dodge = shift(sheet.dodge, points),
         parry = shift(sheet.parry, points),
         block = shift(sheet.block, points),
+        -- The other way around: more defense means fewer crits
+        crit = sheet.defense and shift(BASE_CRIT, sheet.defense - mobSkill),
+        missingDefense = sheet.defense and math.max(0, mobSkill + CRIT_CAP - sheet.defense),
     }
 end

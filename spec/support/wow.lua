@@ -97,6 +97,13 @@ function wow.setShield(equipped)
     }
 end
 
+-- Your armor, buffs included. The game also gives the part without them.
+function wow.setArmor(armor)
+    _G.UnitArmor = function()
+        return 1, armor
+    end
+end
+
 function wow.setLevel(level)
     myLevel = level
     _G.UnitLevel = function(who)

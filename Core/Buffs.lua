@@ -4,9 +4,9 @@ if ns.dormant then return end
 
 ns.RIGHTEOUS_FURY = 25780
 
--- A buff has a different number for each rank. Holy Shield's last one is new in
--- Forever, so the lists for Classic don't have it.
-local BUFFS = {
+-- A buff has a different number for each rank, lowest first. Holy Shield's last
+-- one is new in Forever, so the lists for Classic don't have it.
+ns.BUFFS = {
     fury = { ns.RIGHTEOUS_FURY },
     holyShield = { 20925, 20927, 20928, 1239570 },
     redoubt = { 20128 },
@@ -16,7 +16,7 @@ local BUFFS = {
 -- isn't, and nil if the game won't say.
 function ns.readBuff(name)
     local hidden = false
-    for _, id in ipairs(BUFFS[name]) do
+    for _, id in ipairs(ns.BUFFS[name]) do
         -- In a fight, a hidden buff looks just like a missing one. Ask first, or
         -- Righteous Fury would seem to drop on every pull.
         if C_Secrets.ShouldSpellAuraBeSecret(id) then
@@ -31,9 +31,10 @@ function ns.readBuff(name)
     return false
 end
 
-function ns.knowsHolyShield()
-    for _, id in ipairs(BUFFS.holyShield) do
-        if C_SpellBook.IsSpellKnown(id) then return true end
+-- The number of the highest Holy Shield you know, or nil if you don't know it.
+function ns.holyShieldRank()
+    local ranks = ns.BUFFS.holyShield
+    for i = #ranks, 1, -1 do
+        if C_SpellBook.IsSpellKnown(ranks[i]) then return ranks[i] end
     end
-    return false
 end

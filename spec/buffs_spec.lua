@@ -42,3 +42,23 @@ describe("reading a buff", function()
         assert.is_false(ns.readBuff("holyShield"))
     end)
 end)
+
+describe("your highest Holy Shield", function()
+    local ns
+
+    before_each(function()
+        ns = wow.loadAddon("PALADIN")
+    end)
+
+    it("is the last rank you learned", function()
+        wow.setKnownSpells({ 20925, 20927 })
+        assert.equal(20927, ns.holyShieldRank())
+        wow.setKnownSpells({ 1239570 })
+        assert.equal(1239570, ns.holyShieldRank())
+    end)
+
+    it("is missing until you learn it", function()
+        wow.setKnownSpells({ 25780 })
+        assert.is_nil(ns.holyShieldRank())
+    end)
+end)

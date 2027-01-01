@@ -7,9 +7,8 @@ Nice, the more the merrier. You don't have to write code: telling me a number lo
 [Open an issue](https://github.com/eulerror/TankadinForever/issues/new) with as much of this as you have:
 
 - A screenshot with the panel and your character sheet in it
-- Your level, and the name and level of whatever you were targeting
+- What `/tkd debug` says. Type it in the chat while the number looks wrong. It tells me your version, your level, who you're measured against, and what the game is hiding.
 - What you expected to see, and why
-- Which version you're on. The CurseForge app shows it, and so does the `## Version` line in `TankadinForever.toc`.
 
 **Please don't attach a raw combat log.** It has the names of everyone who was around you, and they didn't sign up for that. If a line or two matters, paste those with the names taken out.
 

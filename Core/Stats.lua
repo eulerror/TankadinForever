@@ -4,13 +4,21 @@ if ns.dormant then return end
 
 local lastKnown = {}
 ns.hidden = {} -- the stats the game is hiding right now, like { dodge = true }
+ns.everHidden = {} -- and the ones it has hidden at any time since you logged in
+
+-- Remembers whether the game is hiding this stat.
+function ns.noteHidden(name, value)
+    local hidden = issecretvalue(value)
+    ns.hidden[name] = hidden or nil
+    if hidden then ns.everHidden[name] = true end
+end
 
 -- Every stat goes through here: ns.readStat("dodge", GetDodgeChance())
 -- In a fight the game can hand over a hidden value instead of a number, and
 -- doing maths on one is an error. Then you get the last number we saw, or nil
 -- if there wasn't one yet, like after a /reload in the middle of a pull.
 function ns.readStat(name, value)
-    ns.hidden[name] = issecretvalue(value) or nil
+    ns.noteHidden(name, value)
     -- This has to come first. Even "if value then" is an error on a hidden one.
     if issecretvalue(value) then return lastKnown[name] end
     -- Sometimes the game has no answer. That's no reason to forget the last one.

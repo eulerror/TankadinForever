@@ -1,0 +1,37 @@
+-- What you can type in the chat, like /tkd debug.
+local _, ns = ...
+if ns.dormant then return end
+
+local function say(text)
+    print("|cffccaa44Tankadin Forever:|r " .. text)
+end
+
+-- Turns { dodge = true, armor = true } into "armor, dodge".
+local function list(stats)
+    local names = {}
+    for name in pairs(stats) do
+        table.insert(names, name)
+    end
+    table.sort(names) -- pairs goes through them in any order it likes
+    return #names > 0 and table.concat(names, ", ") or "nothing"
+end
+
+-- What we'd like to know when somebody says a number is wrong.
+local function debug()
+    local myLevel = ns.readSheet().level -- this also looks up what's hidden right now
+    local level, name = ns.readOpponent()
+    say("version " .. ns.version)
+    say(("you're level %s, against level %s %s"):format(myLevel or "?", level or "?", name or ""))
+    say("hidden right now: " .. list(ns.hidden))
+    say("hidden since you logged in: " .. list(ns.everHidden))
+end
+
+SLASH_TANKADIN1 = "/tkd"
+SLASH_TANKADIN2 = "/tankadin"
+function SlashCmdList.TANKADIN(typed)
+    if typed:lower():match("^%s*(%S*)") == "debug" then
+        debug()
+    else
+        say("type /tkd debug if a number looks wrong, and send me what it says.")
+    end
+end

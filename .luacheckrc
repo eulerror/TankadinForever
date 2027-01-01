@@ -4,6 +4,8 @@ max_line_length = 100
 
 -- The addon's own globals. Everything else belongs in ns.
 globals = {
+    "SLASH_TANKADIN1",
+    "SLASH_TANKADIN2",
     "Tankadin",
     "TankadinDB",
 }
@@ -42,6 +44,7 @@ read_globals = {
     "UnitName",
     "UnitThreatSituation",
     "issecretvalue",
+    SlashCmdList = { fields = { TANKADIN = { read_only = false } } },
 }
 
 files["spec"] = { std = "+busted" }

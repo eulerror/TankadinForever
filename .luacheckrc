@@ -13,7 +13,9 @@ globals = {
 read_globals = {
     "C_AddOns",
     "C_PaperDollInfo",
+    "C_Secrets",
     "C_SkillInfo",
+    "C_UnitAuras",
     "CreateFrame",
     "GameTooltip",
     "GameTooltip_Hide",

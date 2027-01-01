@@ -9,6 +9,7 @@
 Core\Init.lua
 Core\Settings.lua
 Core\Stats.lua
+Core\Buffs.lua
 Core\Opponent.lua
 Core\AttackTable.lua
 Core\Toughness.lua

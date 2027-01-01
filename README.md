@@ -22,7 +22,7 @@ It's all worked out against your target's level, so it's just as handy in the De
 
 ## So what's in here?
 
-The same addon, rebuilt from scratch, one piece at a time. **The panel is back, but it's still leveling.** So far it shows your miss, dodge, parry and block, how often you get crit, how far you are from the crush cap, and how much of a beating you can take, against your target, or against a mob three levels above you if you don't have one. An icon above the panel turns red when Righteous Fury is down, and you'll hear it when it drops. Next to it, you can see how long Holy Shield has left. In a fight, the game hides most of your stats from addons: blue numbers are live anyway, and grey ones are from before the pull. Stick with CurseForge until 1.0, and see the [milestones](https://github.com/eulerror/TankadinForever/milestones) for what's coming.
+The same addon, rebuilt from scratch, one piece at a time. **The panel is back, but it's still leveling.** So far it shows your miss, dodge, parry and block, how often you get crit, how far you are from the crush cap, and how much of a beating you can take, against your target. Without one, it's against the strongest mob that's hitting you, or one three levels above you if nothing is. An icon above the panel turns red when Righteous Fury is down, and you'll hear it when it drops. Next to it, you can see how long Holy Shield has left. In a fight, the game hides most of your stats from addons: blue numbers are live anyway, and grey ones are from before the pull. Stick with CurseForge until 1.0, and see the [milestones](https://github.com/eulerror/TankadinForever/milestones) for what's coming.
 
 It only wakes up on paladins. Your other characters won't even know it's there.
 

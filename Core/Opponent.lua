@@ -3,30 +3,65 @@ local _, ns = ...
 if ns.dormant then return end
 
 local BOSS = 3 -- a skull boss counts as this many levels above you
+local NAMEPLATES = 40 -- the most the game can show
+local ON_YOU = 2 -- from this threat on, a mob is hitting you and not somebody else
 
--- Returns a level and a name, or nil when the game is hiding your target.
-local function findOpponent(myLevel)
-    local noTarget = myLevel + ns.db.offset
-    if not ns.db.useTarget then return noTarget, "mob" end
+local fought -- your last target in this fight
 
-    -- With no target at all, UnitCanAttack says false
-    local hostile, dead = UnitCanAttack("player", "target"), UnitIsDead("target")
-    if issecretvalue(hostile) or issecretvalue(dead) then return nil end
-    if not hostile or dead then return noTarget, "mob" end
-
-    local level, kind = UnitLevel("target"), UnitClassification("target")
+-- Returns a mob's level and name, or nil when the game is hiding them.
+local function readMob(unit, myLevel)
+    local level, kind = UnitLevel(unit), UnitClassification(unit)
     if issecretvalue(level) or issecretvalue(kind) then return nil end
     -- The game says -1 when it shows a skull instead of a level
     if level < 1 or kind == "worldboss" then level = myLevel + BOSS end
 
     -- Not the last name we saw: that could be another mob
-    local name = UnitName("target")
-    if issecretvalue(name) then name = "target" end
+    local name = UnitName(unit)
+    if issecretvalue(name) then name = unit == "target" and "target" or "mob" end
     return level, name
 end
 
--- Returns the level and name of your target if you can fight it. Without one,
--- it's a mob a few levels above you, which is up to the settings.
+-- Returns the highest level mob that's hitting you, or nil if there isn't one. The
+-- game hides who a mob is targeting, but not your threat. It needs nameplates.
+local function strongestOnYou(myLevel)
+    local level, name
+    for i = 1, NAMEPLATES do
+        local unit = "nameplate" .. i
+        local threat = UnitExists(unit) and UnitThreatSituation("player", unit)
+        if not issecretvalue(threat) and threat and threat >= ON_YOU then
+            local mobLevel, mobName = readMob(unit, myLevel)
+            if mobLevel and (not level or mobLevel > level) then
+                level, name = mobLevel, mobName
+            end
+        end
+    end
+    return level, name
+end
+
+-- Returns a level and a name, or nil when the game is hiding your target.
+local function findOpponent(myLevel)
+    local inFight = InCombatLockdown()
+    if not inFight then fought = nil end
+    if not ns.db.useTarget then return myLevel + ns.db.offset, "mob" end
+
+    -- With no target at all, UnitCanAttack says false
+    local hostile, dead = UnitCanAttack("player", "target"), UnitIsDead("target")
+    if issecretvalue(hostile) or issecretvalue(dead) then return nil end
+    if hostile and not dead then
+        local level, name = readMob("target", myLevel)
+        if inFight and level then fought = { level = level, name = name } end
+        return level, name
+    end
+
+    local level, name = strongestOnYou(myLevel)
+    if level then return level, name end
+    if fought then return fought.level, fought.name end
+    return myLevel + ns.db.offset, "mob"
+end
+
+-- Returns the level and name of your target if you can fight it. Without one, it's
+-- what's hitting you, or the last thing you targeted in this fight. Otherwise it's a
+-- mob a few levels above you, which is up to the settings.
 function ns.readOpponent()
     local myLevel = ns.readStat("level", UnitLevel("player"))
     if not myLevel then return nil end -- hidden since you logged in

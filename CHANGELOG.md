@@ -8,6 +8,8 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
 ### Added
 
 - The panel counts Holy Shield's 30% block in a fight too, for ten seconds after you cast it ([#27](https://github.com/eulerror/TankadinForever/issues/27))
@@ -44,7 +46,8 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 - Your settings are saved between sessions ([#2](https://github.com/eulerror/TankadinForever/issues/2))
 - The addon loads on paladins, and stays asleep on everyone else ([#1](https://github.com/eulerror/TankadinForever/issues/1))
 
-[Unreleased]: https://github.com/eulerror/TankadinForever/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/eulerror/TankadinForever/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/eulerror/TankadinForever/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/eulerror/TankadinForever/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/eulerror/TankadinForever/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eulerror/TankadinForever/releases/tag/v0.1.0

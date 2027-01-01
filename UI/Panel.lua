@@ -14,6 +14,7 @@ local LINES = {
     { label = "Block", key = "block", format = PERCENT },
     { label = "Crit taken", key = "crit", format = PERCENT, zeroIsGood = true },
     { label = "Defense missing", key = "missingDefense", format = NUMBER, zeroIsGood = true },
+    { label = "Short of crush cap", key = "crushGap", format = PERCENT, zeroIsGood = true },
 }
 
 local panel, opponentText

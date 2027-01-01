@@ -142,6 +142,7 @@ events:SetScript("OnEvent", function(self)
     if not panel then
         buildPanel()
         listen(self)
+        ns.followHolyShield(draw)
     end
     draw()
 end)

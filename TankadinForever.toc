@@ -15,6 +15,7 @@ Core\HolyShield.lua
 Core\Opponent.lua
 Core\AttackTable.lua
 Core\Toughness.lua
+Core\Slash.lua
 UI\Tooltip.lua
 UI\Icons.lua
 UI\FuryWarning.lua

@@ -70,6 +70,8 @@ function wow.loadAddon(class)
         return inFight
     end
     _G.Tankadin = nil
+    _G.SLASH_TANKADIN1, _G.SLASH_TANKADIN2 = nil, nil
+    _G.SlashCmdList = {}
     _G.TankadinDB = nil
     _G.CreateFrame = createFrame
     _G.UnitClass = function()
@@ -285,6 +287,22 @@ end
 function wow.finishLoading(saved)
     _G.TankadinDB = saved
     wow.fire("ADDON_LOADED", "TankadinForever")
+end
+
+-- Types a command in the chat, like "/tkd debug", and returns what it prints.
+function wow.type(command)
+    local slash, rest = command:match("^(%S+)%s?(.*)$")
+    local known = slash == _G.SLASH_TANKADIN1 or slash == _G.SLASH_TANKADIN2
+    assert(known, "no such command: " .. slash)
+
+    local lines, realPrint = {}, print
+    _G.print = function(line)
+        table.insert(lines, line .. "\n")
+    end
+    local ok, problem = pcall(_G.SlashCmdList.TANKADIN, rest)
+    _G.print = realPrint
+    assert(ok, problem)
+    return table.concat(lines)
 end
 
 function wow.frameCount()

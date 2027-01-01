@@ -54,6 +54,7 @@ git clone https://github.com/eulerror/TankadinForever.git
 | `Core/Opponent.lua` | Picks who your numbers are measured against |
 | `Core/AttackTable.lua` | Works out miss, dodge, parry, block, crit and the crush cap against that level |
 | `Core/Toughness.lua` | Works out how much damage your armor stops, and your effective health |
+| `Core/Slash.lua` | What you can type in the chat, like `/tkd debug` |
 | `UI/Tooltip.lua` | Shows your character sheet's numbers when you hover over the panel |
 | `UI/Icons.lua` | Draws the icons above the panel |
 | `UI/FuryWarning.lua` | Warns you when Righteous Fury drops |
@@ -64,7 +65,7 @@ The files share one table, called `ns`. Anything one file needs from another goe
 
 ## Something look wrong?
 
-[Open an issue](https://github.com/eulerror/TankadinForever/issues) and tell me what you saw. Ideas are welcome too.
+[Open an issue](https://github.com/eulerror/TankadinForever/issues) and tell me what you saw. Type `/tkd debug` in the chat first, and add what it says. Ideas are welcome too.
 
 Want to fix it yourself? The [contributing guide](CONTRIBUTING.md) gets you started.
 

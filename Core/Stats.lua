@@ -3,12 +3,14 @@ local _, ns = ...
 if ns.dormant then return end
 
 local lastKnown = {}
+ns.hidden = {} -- the stats the game is hiding right now, like { dodge = true }
 
 -- Every stat goes through here: ns.readStat("dodge", GetDodgeChance())
 -- In a fight the game can hand over a hidden value instead of a number, and
 -- doing maths on one is an error. Then you get the last number we saw, or nil
 -- if there wasn't one yet, like after a /reload in the middle of a pull.
 function ns.readStat(name, value)
+    ns.hidden[name] = issecretvalue(value) or nil
     -- This has to come first. Even "if value then" is an error on a hidden one.
     if issecretvalue(value) then return lastKnown[name] end
     -- Sometimes the game has no answer. That's no reason to forget the last one.
@@ -18,13 +20,22 @@ function ns.readStat(name, value)
     return value
 end
 
+-- Is the game hiding any of these? Then what we work out from them is from before
+-- the pull: ns.isFrozen({ "armor", "health" })
+function ns.isFrozen(stats)
+    for _, name in ipairs(stats) do
+        if ns.hidden[name] then return true end
+    end
+    return false
+end
+
 local DEFENSE = 95 -- its number in the skill list
 
 -- Returns your defense skill, and the bonus from gear and talents on top.
 -- They're the two numbers in your skill window, like 300 and +40.
 function ns.readDefense()
     local skill = C_SkillInfo.GetSkillLineInfoByID(DEFENSE)
-    local rank
+    local rank = skill
     if not issecretvalue(skill) and skill then rank = skill.rank end
 
     local _, bonus = UnitDefenseSkill("player")
@@ -42,6 +53,8 @@ function ns.readSheet()
     if C_PaperDollInfo.OffhandHasShield() then
         block = ns.readBlock()
         blockValue = ns.readStat("blockValue", GetShieldBlock())
+    else
+        ns.hidden.block, ns.hidden.blockValue = nil, nil -- it's zero, and we know it
     end
 
     -- The second number is the armor you really have, buffs included

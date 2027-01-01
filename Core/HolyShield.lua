@@ -8,8 +8,8 @@ local BLOCK, SECONDS = 30, 10 -- how much block it adds, and for how long
 local SETTLE = 1
 
 local endsAt, changedAt = 0, -SETTLE
-local usualBlock -- without Holy Shield
-local wasUp, redraw
+local usualBlock -- without Holy Shield or Redoubt
+local seen, redraw
 
 -- In a fight the buff is hidden, but the game still tells us what you cast.
 -- Give it the function that redraws the panel.
@@ -32,34 +32,43 @@ function ns.followHolyShield(redrawPanel)
     end)
 end
 
--- Notices when Holy Shield goes up or down, and looks again once your block has
--- caught up.
-local function noticeChange(isUp)
-    if wasUp ~= nil and isUp ~= wasUp then
+-- Is a buff up? True, false, or nil while the game hides it.
+local function isUp(name)
+    local buff = ns.readBuff(name)
+    return buff and true or buff
+end
+
+-- Notices when the game says something new about either buff, and looks again once
+-- your block has caught up. The end of a fight counts too, because a buff may have
+-- dropped just before it.
+local function noticeChange(shield, redoubt)
+    if seen and (shield ~= seen.shield or redoubt ~= seen.redoubt) then
         changedAt = GetTime()
         if redraw then C_Timer.After(SETTLE, redraw) end
     end
-    wasUp = isUp
+    seen = { shield = shield, redoubt = redoubt }
 end
 
 -- Returns your block chance, with Holy Shield's part in it while that's up.
 function ns.readBlock()
     local block = GetBlockChance()
-    local buff = ns.readBuff("holyShield")
-    local isUp = buff ~= false
-    if buff == nil then isUp = GetTime() < endsAt end -- hidden, so go by your last cast
-    noticeChange(isUp)
+    local shield, redoubt = isUp("holyShield"), isUp("redoubt")
+    noticeChange(shield, redoubt)
 
     local settled = GetTime() - changedAt >= SETTLE
     if not issecretvalue(block) and block and (settled or not usualBlock) then
-        if settled and buff == false then
-            usualBlock = block
-        elseif settled and buff and not usualBlock then
-            usualBlock = block - BLOCK -- you logged in with it up
+        -- Redoubt raises your block too, so wait until it's gone
+        if settled and redoubt == false then
+            if shield == false then
+                usualBlock = block
+            elseif shield and not usualBlock then
+                usualBlock = block - BLOCK -- you logged in with it up
+            end
         end
         return block
     end
 
-    if usualBlock and isUp then return usualBlock + BLOCK end
+    if shield == nil then shield = GetTime() < endsAt end -- hidden, so go by your last cast
+    if usualBlock and shield then return usualBlock + BLOCK end
     return usualBlock
 end

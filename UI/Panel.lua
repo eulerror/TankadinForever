@@ -111,6 +111,7 @@ local function draw()
     end
 
     ns.drawIcons()
+    ns.checkFury()
 end
 
 -- Everything that can change a number on the panel

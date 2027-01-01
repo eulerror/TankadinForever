@@ -30,3 +30,10 @@ function ns.readBuff(name)
     if hidden then return nil end
     return false
 end
+
+function ns.knowsHolyShield()
+    for _, id in ipairs(BUFFS.holyShield) do
+        if C_SpellBook.IsSpellKnown(id) then return true end
+    end
+    return false
+end

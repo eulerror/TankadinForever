@@ -4,6 +4,7 @@ local wow = {}
 
 local frames
 local myLevel, target
+local sounds, texts, timers
 
 -- What the game hands over when it hides something. Doing maths on it, comparing
 -- it, joining it to text or looking inside it is an error, like in the game.
@@ -18,6 +19,24 @@ function wow.hiddenValue()
     return setmetatable({}, hidden)
 end
 
+-- For how things look, which you can only judge in the game
+local function ignore() end
+
+local function createText()
+    local text = { shown = true, SetPoint = ignore, SetTextColor = ignore }
+    function text:SetText(words)
+        self.words = words
+    end
+    function text:Show()
+        self.shown = true
+    end
+    function text:Hide()
+        self.shown = false
+    end
+    table.insert(texts, text)
+    return text
+end
+
 local function createFrame()
     local frame = { events = {} }
     function frame:RegisterEvent(event)
@@ -29,6 +48,10 @@ local function createFrame()
     function frame:SetScript(_, handler)
         self.onEvent = handler
     end
+    frame.CreateFontString = createText
+    frame.SetSize = ignore
+    frame.SetPoint = ignore
+    frame.SetFrameStrata = ignore
     table.insert(frames, frame)
     return frame
 end
@@ -37,6 +60,7 @@ end
 -- Returns the table they share.
 function wow.loadAddon(class)
     frames = {}
+    sounds, texts, timers = {}, {}, {}
     _G.Tankadin = nil
     _G.TankadinDB = nil
     _G.CreateFrame = createFrame
@@ -51,6 +75,16 @@ function wow.loadAddon(class)
             return "1.2.3"
         end,
         LoadAddOn = function() end,
+    }
+    _G.C_Timer = {
+        NewTimer = function(seconds, run)
+            local timer = { left = seconds, run = run }
+            function timer:Cancel()
+                self.left = nil
+            end
+            table.insert(timers, timer)
+            return timer
+        end,
     }
 
     local ns = {}
@@ -130,6 +164,53 @@ function wow.setBuffs(buffs, options)
     _G.C_UnitAuras = {
         GetPlayerAuraBySpellID = function(id)
             if not isHidden then return buffs[id] end
+        end,
+        AddAuraSound = function(trigger, sound)
+            assert(trigger == "when it drops" and sound.unitToken == "player")
+            table.insert(sounds, sound.spellID)
+            return #sounds
+        end,
+        RemoveAuraSound = function(id)
+            table.remove(sounds, id)
+        end,
+    }
+    _G.Enum = { UnitAuraSoundTrigger = { Removed = "when it drops" } }
+end
+
+-- The texts on your screen right now.
+function wow.textsOnScreen()
+    local words = {}
+    for _, text in ipairs(texts) do
+        if text.shown then table.insert(words, text.words) end
+    end
+    return words
+end
+
+-- Lets time pass, for the timers.
+function wow.wait(seconds)
+    for _, timer in ipairs(timers) do
+        if timer.left then
+            timer.left = timer.left - seconds
+            if timer.left <= 0 then
+                timer.left = nil
+                timer.run()
+            end
+        end
+    end
+end
+
+-- The buffs the game plays a sound for, by number.
+function wow.auraSounds()
+    return sounds
+end
+
+function wow.setKnownSpells(ids)
+    _G.C_SpellBook = {
+        IsSpellKnown = function(id)
+            for _, known in ipairs(ids) do
+                if known == id then return true end
+            end
+            return false
         end,
     }
 end

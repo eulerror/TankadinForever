@@ -101,29 +101,41 @@ describe("reading the character sheet", function()
         wow.setChances({ dodge = 10, parry = 12, block = 20 })
         wow.setShield(true)
         wow.setArmor(5000)
+        wow.setBlockValue(90)
+        wow.setHealth(4000)
     end)
 
     it("collects the numbers, with defense added up", function()
-        assert.same(
-            { level = 60, defense = 340, dodge = 10, parry = 12, block = 20, armor = 5000 },
-            ns.readSheet()
-        )
+        assert.same({
+            level = 60,
+            defense = 340,
+            dodge = 10,
+            parry = 12,
+            block = 20,
+            blockValue = 90,
+            armor = 5000,
+            health = 4000,
+        }, ns.readSheet())
     end)
 
     it("has no block without a shield", function()
         wow.setShield(false)
         assert.equal(0, ns.readSheet().block)
+        assert.equal(0, ns.readSheet().blockValue)
     end)
 
     it("remembers your block when you swap the shield back in during a fight", function()
         ns.readSheet()
         wow.setShield(false)
         wow.setChances({ dodge = 10, parry = 12, block = 0 })
+        wow.setBlockValue(0)
         ns.readSheet()
 
         wow.setShield(true)
         wow.setChances({ dodge = 10, parry = 12, block = wow.hiddenValue() })
+        wow.setBlockValue(wow.hiddenValue())
         assert.equal(20, ns.readSheet().block)
+        assert.equal(90, ns.readSheet().blockValue)
     end)
 
     it("leaves out what the game has always hidden", function()
@@ -131,6 +143,8 @@ describe("reading the character sheet", function()
         wow.setDefense({ rank = 300 }, hidden)
         wow.setChances({ dodge = hidden, parry = hidden, block = hidden })
         wow.setArmor(hidden)
+        wow.setBlockValue(hidden)
+        wow.setHealth(hidden)
 
         assert.same({ level = 60 }, ns.readSheet())
     end)

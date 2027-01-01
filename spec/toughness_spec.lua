@@ -37,3 +37,25 @@ describe("damage reduction from armor", function()
         assert.is_nil(ns.damageReduction(5000, nil))
     end)
 end)
+
+describe("effective health", function()
+    local ns
+
+    before_each(function()
+        ns = wow.loadAddon("PALADIN")
+    end)
+
+    it("is your own health without armor", function()
+        assert.equal(4000, ns.effectiveHealth(4000, 0))
+    end)
+
+    it("doubles when half the damage gets through", function()
+        assert.equal(8000, ns.effectiveHealth(4000, 50))
+        assert.equal(16000, ns.effectiveHealth(4000, 75))
+    end)
+
+    it("is unknown if your health or the damage reduction is", function()
+        assert.is_nil(ns.effectiveHealth(nil, 50))
+        assert.is_nil(ns.effectiveHealth(4000, nil))
+    end)
+end)

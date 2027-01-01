@@ -22,7 +22,7 @@ It's all worked out against your target's level, so it's just as handy in the De
 
 ## So what's in here?
 
-The same addon, rebuilt from scratch, one piece at a time. **The panel is back, but it's still leveling.** So far it shows your miss, dodge, parry and block, how often you get crit, how far you are from the crush cap, and how much damage your armor stops, against your target, or against a mob three levels above you if you don't have one. Stick with CurseForge until 1.0, and see the [milestones](https://github.com/eulerror/TankadinForever/milestones) for what's coming.
+The same addon, rebuilt from scratch, one piece at a time. **The panel is back, but it's still leveling.** So far it shows your miss, dodge, parry and block, how often you get crit, how far you are from the crush cap, and how much of a beating you can take, against your target, or against a mob three levels above you if you don't have one. Stick with CurseForge until 1.0, and see the [milestones](https://github.com/eulerror/TankadinForever/milestones) for what's coming.
 
 It only wakes up on paladins. Your other characters won't even know it's there.
 
@@ -51,7 +51,7 @@ git clone https://github.com/eulerror/TankadinForever.git
 | `Core/Stats.lua` | Reads your stats, and remembers them when the game hides them in a fight |
 | `Core/Opponent.lua` | Picks who your numbers are measured against |
 | `Core/AttackTable.lua` | Works out miss, dodge, parry, block, crit and the crush cap against that level |
-| `Core/Toughness.lua` | Works out how much damage your armor stops |
+| `Core/Toughness.lua` | Works out how much damage your armor stops, and your effective health |
 | `UI/Panel.lua` | Draws the panel, and keeps it up to date |
 | `spec/` | Tests that run outside the game |
 

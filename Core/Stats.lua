@@ -38,8 +38,11 @@ function ns.readSheet()
 
     -- Only read block with a shield on. If you swap one in during a fight, you
     -- want the block you had with it, not a zero.
-    local block = 0
-    if C_PaperDollInfo.OffhandHasShield() then block = ns.readStat("block", GetBlockChance()) end
+    local block, blockValue = 0, 0
+    if C_PaperDollInfo.OffhandHasShield() then
+        block = ns.readStat("block", GetBlockChance())
+        blockValue = ns.readStat("blockValue", GetShieldBlock())
+    end
 
     -- The second number is the armor you really have, buffs included
     local _, armor = UnitArmor("player")
@@ -50,6 +53,8 @@ function ns.readSheet()
         dodge = ns.readStat("dodge", GetDodgeChance()),
         parry = ns.readStat("parry", GetParryChance()),
         block = block,
+        blockValue = blockValue, -- how much damage each block takes off
         armor = ns.readStat("armor", armor),
+        health = ns.readStat("health", UnitHealthMax("player")),
     }
 end

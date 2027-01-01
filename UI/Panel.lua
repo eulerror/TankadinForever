@@ -16,6 +16,8 @@ local LINES = {
     { label = "Defense missing", key = "missingDefense", format = NUMBER, zeroIsGood = true },
     { label = "Short of crush cap", key = "crushGap", format = PERCENT, zeroIsGood = true },
     { label = "Damage reduction", key = "damageReduction", format = PERCENT },
+    { label = "Effective health", key = "effectiveHealth", format = NUMBER },
+    { label = "Block value", key = "blockValue", format = NUMBER },
 }
 
 local panel, opponentText
@@ -97,6 +99,8 @@ local function draw()
     local sheet = ns.readSheet()
     local values = ns.attackTable(sheet, level)
     values.damageReduction = ns.damageReduction(sheet.armor, level)
+    values.effectiveHealth = ns.effectiveHealth(sheet.health, values.damageReduction)
+    values.blockValue = sheet.blockValue
 
     for i, line in ipairs(LINES) do
         drawLine(line, valueTexts[i], values[line.key])
@@ -114,6 +118,7 @@ local function listen(frame)
     frame:RegisterUnitEvent("UNIT_STATS", "player")
     frame:RegisterUnitEvent("UNIT_AURA", "player")
     frame:RegisterUnitEvent("UNIT_RESISTANCES", "player") -- armor counts as one
+    frame:RegisterUnitEvent("UNIT_MAXHEALTH", "player")
     frame:RegisterUnitEvent("UNIT_LEVEL", "player", "target")
     frame:RegisterUnitEvent("UNIT_FACTION", "target") -- a friendly one turns on you
 

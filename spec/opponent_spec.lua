@@ -68,6 +68,57 @@ describe("picking who to measure against", function()
         assert.equal(63, ns.readOpponent())
     end)
 
+    it("uses the highest level mob that's hitting you when you have no target", function()
+        wow.setFighting(true)
+        wow.setNameplates({
+            { level = 57, threat = 3, name = "Ghoul" },
+            { level = 59, threat = 2, name = "Abomination" },
+            { level = 58, threat = 3, name = "Necromancer" },
+        })
+        assert.same({ 59, "Abomination" }, { ns.readOpponent() })
+
+        wow.setTarget({ level = 60, friendly = true, name = "Your healer" })
+        assert.equal(59, ns.readOpponent())
+
+        wow.setTarget({ level = 57, name = "Ghoul" })
+        assert.equal(57, ns.readOpponent())
+    end)
+
+    it("ignores mobs that are on somebody else", function()
+        wow.setFighting(true)
+        wow.setNameplates({
+            { level = 57, threat = 3 },
+            { level = 62, threat = 1 },
+            { level = 62 },
+            { level = 62, threat = wow.hiddenValue() },
+            { level = wow.hiddenValue(), threat = 3 },
+        })
+        assert.equal(57, ns.readOpponent())
+    end)
+
+    it("counts a skull that's hitting you as three levels above you", function()
+        wow.setNameplates({ { level = -1, threat = 3, name = wow.hiddenValue() } })
+        assert.same({ 63, "mob" }, { ns.readOpponent() })
+    end)
+
+    it("stays with your last target of the fight if it can't see who's on you", function()
+        wow.setTarget({ level = 50, name = "Critter" })
+        ns.readOpponent()
+        wow.setTarget(nil)
+        wow.setFighting(true)
+        assert.equal(63, ns.readOpponent())
+
+        wow.setTarget({ level = 58, name = "Ghoul" })
+        ns.readOpponent()
+        wow.setTarget({ level = 58, name = "Ghoul", dead = true })
+        assert.same({ 58, "Ghoul" }, { ns.readOpponent() })
+
+        wow.setFighting(false)
+        assert.equal(63, ns.readOpponent())
+        wow.setFighting(true)
+        assert.equal(63, ns.readOpponent())
+    end)
+
     it("returns nil when it has never seen your own level", function()
         wow.setLevel(wow.hiddenValue())
         assert.is_nil(ns.readOpponent())

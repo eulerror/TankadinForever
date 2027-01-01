@@ -3,7 +3,7 @@
 local wow = {}
 
 local frames
-local myLevel, target
+local myLevel, units, inFight
 local sounds, texts, timers, clock
 
 -- What the game hands over when it hides something. Doing maths on it, comparing
@@ -64,6 +64,10 @@ function wow.loadAddon(class)
     sounds, texts, timers, clock = {}, {}, {}, 0
     _G.GetTime = function()
         return clock
+    end
+    units, inFight = {}, false
+    _G.InCombatLockdown = function()
+        return inFight
     end
     _G.Tankadin = nil
     _G.TankadinDB = nil
@@ -227,28 +231,46 @@ function wow.setLevel(level)
     myLevel = level
     _G.UnitLevel = function(who)
         if who == "player" then return myLevel end
-        return target and target.level or 0
+        return units[who] and units[who].level or 0
     end
 end
 
 -- Your target, like { level = 58 }, or nil for none. It's a hostile mob that's
 -- alive, unless you add friendly, dead, kind or name. Any of them can be hidden.
-function wow.setTarget(unit)
-    target = unit
-    _G.UnitClassification = function()
-        return target and target.kind or "normal"
+function wow.setTarget(mob)
+    units.target = mob
+    _G.UnitExists = function(who)
+        return units[who] ~= nil
     end
-    _G.UnitName = function()
-        return target and target.name
+    _G.UnitClassification = function(who)
+        return units[who] and units[who].kind or "normal"
     end
-    _G.UnitIsDead = function()
-        return target and target.dead or false
+    _G.UnitName = function(who)
+        return units[who] and units[who].name
     end
-    _G.UnitCanAttack = function()
-        if not target then return false end
-        if issecretvalue(target.friendly) then return target.friendly end
-        return not target.friendly
+    _G.UnitIsDead = function(who)
+        return units[who] and units[who].dead or false
     end
+    _G.UnitCanAttack = function(_, who)
+        if not units[who] then return false end
+        if issecretvalue(units[who].friendly) then return units[who].friendly end
+        return not units[who].friendly
+    end
+    _G.UnitThreatSituation = function(_, who)
+        return units[who] and units[who].threat
+    end
+end
+
+-- The mobs with a nameplate, like { { level = 58, threat = 3 } }. Threat goes from 0
+-- to 3, and the mob is hitting you at 2 and 3.
+function wow.setNameplates(mobs)
+    for i = 1, 40 do
+        units["nameplate" .. i] = mobs[i]
+    end
+end
+
+function wow.setFighting(fighting)
+    inFight = fighting
 end
 
 -- Sends an event to every frame that listens for it.

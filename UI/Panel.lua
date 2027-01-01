@@ -43,6 +43,7 @@ local LINES = {
 }
 
 local panel, opponentText
+local shownLevel, shownName
 local valueTexts = {}
 
 -- Adds a piece of text on one side of a line. The lines count from 0.
@@ -134,6 +135,7 @@ end
 
 local function draw()
     local level, name = ns.readOpponent()
+    shownLevel, shownName = level, name
     opponentText:SetText(("vs level %s %s"):format(level or "?", name or "target"))
 
     local sheet = ns.readSheet()
@@ -150,10 +152,13 @@ local function draw()
     ns.checkFury()
 end
 
--- In a fight, a buff changes your block a moment later, and the game doesn't say
--- when. So keep looking.
-local function keepLive()
+-- The game doesn't tell us everything in a fight: a buff changes your block a moment
+-- later, and another mob can turn on you. So keep looking.
+local function keepLooking()
     C_Timer.NewTicker(0.2, function()
+        local level, name = ns.readOpponent()
+        if level ~= shownLevel or name ~= shownName then return draw() end
+
         for i, line in ipairs(LINES) do
             drawLive(line, valueTexts[i])
         end
@@ -189,7 +194,7 @@ events:SetScript("OnEvent", function(self)
         buildPanel()
         listen(self)
         ns.followHolyShield(draw)
-        keepLive()
+        keepLooking()
     end
     draw()
 end)

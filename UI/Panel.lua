@@ -80,6 +80,8 @@ local function buildPanel()
         addText(1 + i, "LEFT", "GameFontNormalSmall"):SetText(line.label)
         valueTexts[i] = addText(1 + i, "RIGHT", "GameFontHighlightSmall")
     end
+
+    ns.buildIcons(panel)
 end
 
 local function drawLine(line, text, value)
@@ -107,6 +109,8 @@ local function draw()
     for i, line in ipairs(LINES) do
         drawLine(line, valueTexts[i], values[line.key])
     end
+
+    ns.drawIcons()
 end
 
 -- Everything that can change a number on the panel

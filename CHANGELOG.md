@@ -8,6 +8,10 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 ## [Unreleased]
 
+### Added
+
+- An icon above the panel that turns red when Righteous Fury is down, even in the middle of a fight ([#24](https://github.com/eulerror/TankadinForever/issues/24))
+
 ## [0.3.0] - 2027-01-01
 
 ### Added

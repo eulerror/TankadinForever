@@ -50,6 +50,7 @@ function wow.loadAddon(class)
         GetAddOnMetadata = function()
             return "1.2.3"
         end,
+        LoadAddOn = function() end,
     }
 
     local ns = {}

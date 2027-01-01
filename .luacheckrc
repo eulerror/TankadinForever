@@ -15,6 +15,8 @@ read_globals = {
     "C_PaperDollInfo",
     "C_Secrets",
     "C_SkillInfo",
+    "C_Spell",
+    "C_SpellBook",
     "C_UnitAuras",
     "CreateFrame",
     "GameTooltip",

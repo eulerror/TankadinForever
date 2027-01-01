@@ -31,6 +31,14 @@ function ns.readBuff(name)
     return false
 end
 
+-- Can we see any of these buffs? In a fight, the game usually hides them all.
+function ns.canSeeBuffs()
+    for name in pairs(ns.BUFFS) do
+        if ns.readBuff(name) ~= nil then return true end
+    end
+    return false
+end
+
 -- The number of the highest Holy Shield you know, or nil if you don't know it.
 function ns.holyShieldRank()
     local ranks = ns.BUFFS.holyShield

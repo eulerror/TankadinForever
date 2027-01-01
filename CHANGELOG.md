@@ -13,6 +13,10 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 - Without a target, the panel measures against the highest level mob that's hitting you. It finds them by their nameplates ([#31](https://github.com/eulerror/TankadinForever/issues/31))
 - Dodge, parry, block and block value keep moving in a fight, in blue. Redoubt counts too. Numbers that are still from before the pull turn grey ([#30](https://github.com/eulerror/TankadinForever/issues/30))
 
+### Changed
+
+- The panel does a lot less work in a busy fight ([#32](https://github.com/eulerror/TankadinForever/issues/32))
+
 ## [0.4.0] - 2027-01-01
 
 ### Added

@@ -41,6 +41,14 @@ describe("reading a buff", function()
         assert.is_false(ns.readBuff("fury"))
         assert.is_false(ns.readBuff("holyShield"))
     end)
+
+    it("knows if you can see your buffs at all, up or not", function()
+        wow.setBuffs({})
+        assert.is_true(ns.canSeeBuffs())
+
+        wow.setBuffs({ [25780] = { spellId = 25780 } }, { hidden = true })
+        assert.is_false(ns.canSeeBuffs())
+    end)
 end)
 
 describe("your highest Holy Shield", function()

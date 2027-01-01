@@ -56,6 +56,8 @@ local function buildPanel()
     local point, screenPoint, x, y = unpack(ns.db.point)
     panel:SetPoint(point, UIParent, screenPoint, x, y)
     makeMovable()
+    panel:SetScript("OnEnter", ns.showTooltip)
+    panel:SetScript("OnLeave", GameTooltip_Hide)
 
     panel:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8x8",

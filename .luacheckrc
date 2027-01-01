@@ -15,6 +15,8 @@ read_globals = {
     "C_PaperDollInfo",
     "C_SkillInfo",
     "CreateFrame",
+    "GameTooltip",
+    "GameTooltip_Hide",
     "GetBlockChance",
     "GetDodgeChance",
     "GetParryChance",

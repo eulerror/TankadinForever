@@ -3,6 +3,7 @@ local _, ns = ...
 if ns.dormant then return end
 
 local PER_POINT = 0.04 -- what one point of skill is worth, in percent
+ns.PER_LEVEL = 5 * PER_POINT -- mobs get 5 skill for each level
 -- How often a mob misses or crits you if its skill equals your defense
 local BASE_MISS, BASE_CRIT = 5, 5
 -- This much defense above the mob's skill takes the whole 5% crit away

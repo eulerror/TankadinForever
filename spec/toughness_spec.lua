@@ -46,16 +46,64 @@ describe("effective health", function()
     end)
 
     it("is your own health without armor", function()
-        assert.equal(4000, ns.effectiveHealth(4000, 0))
+        assert.equal(4000, ns.effectiveHealth(4000, 0, 0))
     end)
 
     it("doubles when half the damage gets through", function()
-        assert.equal(8000, ns.effectiveHealth(4000, 50))
-        assert.equal(16000, ns.effectiveHealth(4000, 75))
+        assert.equal(8000, ns.effectiveHealth(4000, 50, 0))
+        assert.equal(16000, ns.effectiveHealth(4000, 75, 0))
+    end)
+
+    it("counts Righteous Fury after your armor", function()
+        -- Half gets through your armor, and 88% of that gets through Fury
+        assert.near(4000 / 0.44, ns.effectiveHealth(4000, 50, 12), 0.0001)
     end)
 
     it("is unknown if your health or the damage reduction is", function()
-        assert.is_nil(ns.effectiveHealth(nil, 50))
-        assert.is_nil(ns.effectiveHealth(4000, nil))
+        assert.is_nil(ns.effectiveHealth(nil, 50, 0))
+        assert.is_nil(ns.effectiveHealth(4000, nil, 0))
+    end)
+end)
+
+describe("Improved Righteous Fury", function()
+    local ns
+    local FURY = { [25780] = { spellId = 25780 } }
+
+    before_each(function()
+        ns = wow.loadAddon("PALADIN")
+        wow.setTalents({ protection = { [20468] = 3 } })
+        wow.setBuffs(FURY)
+    end)
+
+    it("stops 4% for each point", function()
+        assert.equal(12, ns.furyReduction())
+
+        wow.setTalents({ protection = { [20468] = 1 } })
+        assert.equal(4, ns.furyReduction())
+    end)
+
+    it("stops nothing without the talent, or any talents", function()
+        wow.setTalents({ protection = { [20127] = 5 } })
+        assert.equal(0, ns.furyReduction())
+
+        wow.setTalents(nil)
+        assert.equal(0, ns.furyReduction())
+    end)
+
+    it("stops nothing while Righteous Fury is down", function()
+        ns.furyReduction()
+        wow.setBuffs({})
+        assert.equal(0, ns.furyReduction())
+    end)
+
+    it("stays with what it saw before the pull", function()
+        ns.furyReduction()
+        wow.setBuffs(FURY, { hidden = true })
+        assert.equal(12, ns.furyReduction())
+
+        wow.setBuffs({})
+        ns.furyReduction()
+        wow.setBuffs({}, { hidden = true })
+        assert.equal(0, ns.furyReduction())
     end)
 end)

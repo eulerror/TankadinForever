@@ -148,7 +148,8 @@ local function draw()
     local sheet = ns.readSheet()
     local values = ns.attackTable(sheet, level)
     values.damageReduction = ns.damageReduction(sheet.armor, level)
-    values.effectiveHealth = ns.effectiveHealth(sheet.health, values.damageReduction)
+    values.effectiveHealth =
+        ns.effectiveHealth(sheet.health, values.damageReduction, ns.furyReduction())
     values.blockValue = sheet.blockValue
 
     for i, line in ipairs(LINES) do
@@ -200,6 +201,7 @@ local function listen(frame)
     frame:RegisterEvent("SKILL_LINES_CHANGED")
     frame:RegisterEvent("SPELLS_CHANGED")
     frame:RegisterEvent("PLAYER_TALENT_UPDATE")
+    frame:RegisterEvent("TRAIT_CONFIG_UPDATED") -- you spent a talent point
     frame:RegisterUnitEvent("UNIT_STATS", "player")
     frame:RegisterUnitEvent("UNIT_AURA", "player")
     frame:RegisterUnitEvent("UNIT_RESISTANCES", "player") -- armor counts as one

@@ -8,6 +8,7 @@
 
 Core\Init.lua
 Core\Settings.lua
+Core\OncePerFrame.lua
 Core\Stats.lua
 Core\Buffs.lua
 Core\HolyShield.lua

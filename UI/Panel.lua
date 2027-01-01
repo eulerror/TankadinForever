@@ -152,13 +152,32 @@ local function draw()
     ns.checkFury()
 end
 
+-- Gearing up or getting buffed sends a pile of events at once, and one drawing is
+-- enough for all of them. The wait also helps at the pull: the game tells us just
+-- before it starts hiding your stats, so drawing right away would be too early.
+local redraw = ns.oncePerFrame(draw)
+
+local function redrawIfOpponentChanged()
+    local level, name = ns.readOpponent()
+    if level ~= shownLevel or name ~= shownName then redraw() end
+end
+
+-- Most events mean that a number has changed. Two of them come all the time, and
+-- usually change nothing.
+local function onEvent(_, event)
+    if event == "PLAYER_TARGET_CHANGED" then
+        redrawIfOpponentChanged() -- not for the next mob of the same kind
+    elseif event ~= "UNIT_AURA" or ns.canSeeBuffs() then
+        -- If your buffs are hidden, we wouldn't learn anything from looking again
+        redraw()
+    end
+end
+
 -- The game doesn't tell us everything in a fight: a buff changes your block a moment
 -- later, and another mob can turn on you. So keep looking.
 local function keepLooking()
     C_Timer.NewTicker(0.2, function()
-        local level, name = ns.readOpponent()
-        if level ~= shownLevel or name ~= shownName then return draw() end
-
+        redrawIfOpponentChanged()
         for i, line in ipairs(LINES) do
             drawLive(line, valueTexts[i])
         end
@@ -190,11 +209,10 @@ end
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", function(self)
-    if not panel then
-        buildPanel()
-        listen(self)
-        ns.followHolyShield(draw)
-        keepLooking()
-    end
+    buildPanel()
     draw()
+    listen(self)
+    self:SetScript("OnEvent", onEvent)
+    ns.followHolyShield(redraw)
+    keepLooking()
 end)

@@ -41,11 +41,15 @@ function ns.readSheet()
     local block = 0
     if C_PaperDollInfo.OffhandHasShield() then block = ns.readStat("block", GetBlockChance()) end
 
+    -- The second number is the armor you really have, buffs included
+    local _, armor = UnitArmor("player")
+
     return {
         level = ns.readStat("level", UnitLevel("player")),
         defense = rank and bonus and rank + bonus,
         dodge = ns.readStat("dodge", GetDodgeChance()),
         parry = ns.readStat("parry", GetParryChance()),
         block = block,
+        armor = ns.readStat("armor", armor),
     }
 end

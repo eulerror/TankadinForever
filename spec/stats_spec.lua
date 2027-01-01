@@ -100,11 +100,12 @@ describe("reading the character sheet", function()
         wow.setDefense({ rank = 300 }, 40)
         wow.setChances({ dodge = 10, parry = 12, block = 20 })
         wow.setShield(true)
+        wow.setArmor(5000)
     end)
 
     it("collects the numbers, with defense added up", function()
         assert.same(
-            { level = 60, defense = 340, dodge = 10, parry = 12, block = 20 },
+            { level = 60, defense = 340, dodge = 10, parry = 12, block = 20, armor = 5000 },
             ns.readSheet()
         )
     end)
@@ -129,6 +130,7 @@ describe("reading the character sheet", function()
         local hidden = wow.hiddenValue()
         wow.setDefense({ rank = 300 }, hidden)
         wow.setChances({ dodge = hidden, parry = hidden, block = hidden })
+        wow.setArmor(hidden)
 
         assert.same({ level = 60 }, ns.readSheet())
     end)

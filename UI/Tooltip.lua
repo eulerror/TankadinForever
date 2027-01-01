@@ -3,13 +3,17 @@
 local _, ns = ...
 if ns.dormant then return end
 
+-- The colors for a fight, when the game hides your stats
+ns.LIVE = { 0.45, 0.8, 1 }
+ns.FROZEN = { 0.6, 0.6, 0.6 }
+
 local LINES = {
-    { label = "Defense", key = "defense", format = "%d" },
+    { label = "Defense", key = "defense", format = "%d", from = { "defense", "defenseBonus" } },
     { label = "Dodge", key = "dodge", format = "%.2f%%" },
     { label = "Parry", key = "parry", format = "%.2f%%" },
     { label = "Block", key = "block", format = "%.2f%%" },
     { label = "Armor", key = "armor", format = "%d" },
-    { label = "Damage reduction", key = "damageReduction", format = "%.2f%%" },
+    { label = "Damage reduction", key = "damageReduction", format = "%.2f%%", from = { "armor" } },
     { label = "Health", key = "health", format = "%d" },
 }
 
@@ -26,6 +30,19 @@ function ns.explainDifference(myLevel, opponentLevel)
     return text:format(opponentLevel, change, "higher", "more")
 end
 
+-- During a fight, the colors need explaining more than the levels do.
+local function addColors()
+    local red, green, blue = unpack(ns.LIVE)
+    local text = "Blue is live, straight from your character sheet. So it's against a mob of "
+        .. "your own level."
+    GameTooltip:AddLine(text, red, green, blue, true)
+
+    red, green, blue = unpack(ns.FROZEN)
+    text = "Grey is worked out from your stats before the pull, because the game hides them "
+        .. "now. The crush cap counts Holy Shield for ten seconds after each cast."
+    GameTooltip:AddLine(text, red, green, blue, true)
+end
+
 -- The game calls this with the panel when your mouse moves onto it.
 function ns.showTooltip(panel)
     local sheet = ns.readSheet()
@@ -36,12 +53,18 @@ function ns.showTooltip(panel)
     for _, line in ipairs(LINES) do
         local value = sheet[line.key]
         local text = value and line.format:format(value) or "?"
-        GameTooltip:AddDoubleLine(line.label, text, 1, 0.82, 0, 1, 1, 1)
+        local red, green, blue = 1, 1, 1
+        if ns.isFrozen(line.from or { line.key }) then
+            red, green, blue = unpack(ns.FROZEN)
+        end
+        GameTooltip:AddDoubleLine(line.label, text, 1, 0.82, 0, red, green, blue)
     end
 
+    GameTooltip:AddLine(" ")
     local level = ns.readOpponent()
-    if sheet.level and level then
-        GameTooltip:AddLine(" ")
+    if next(ns.hidden) then
+        addColors()
+    elseif sheet.level and level then
         -- The last one wraps the text, so the tooltip doesn't get a mile wide
         GameTooltip:AddLine(ns.explainDifference(sheet.level, level), 0.8, 0.8, 0.8, true)
     end

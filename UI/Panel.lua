@@ -6,18 +6,40 @@ local WIDTH, LINE_HEIGHT, PADDING = 190, 14, 8
 
 local PERCENT, NUMBER = "%.2f%%", "%d"
 
--- With zeroIsGood, a line is green at zero and red above it
+local DEFENSE = { "defense", "defenseBonus" }
+local CRUSH = { "defense", "defenseBonus", "dodge", "parry", "block" }
+
+-- With zeroIsGood, a line is green at zero and red above it. While the game hides
+-- your stats, a line with live keeps showing what that function returns, and the
+-- others turn grey if they're worked out from a hidden one.
 local LINES = {
-    { label = "Miss", key = "miss", format = PERCENT },
-    { label = "Dodge", key = "dodge", format = PERCENT },
-    { label = "Parry", key = "parry", format = PERCENT },
-    { label = "Block", key = "block", format = PERCENT },
-    { label = "Crit taken", key = "crit", format = PERCENT, zeroIsGood = true },
-    { label = "Defense missing", key = "missingDefense", format = NUMBER, zeroIsGood = true },
-    { label = "Short of crush cap", key = "crushGap", format = PERCENT, zeroIsGood = true },
-    { label = "Damage reduction", key = "damageReduction", format = PERCENT },
-    { label = "Effective health", key = "effectiveHealth", format = NUMBER },
-    { label = "Block value", key = "blockValue", format = NUMBER },
+    { label = "Miss", key = "miss", format = PERCENT, from = DEFENSE },
+    { label = "Dodge", key = "dodge", format = PERCENT, live = GetDodgeChance },
+    { label = "Parry", key = "parry", format = PERCENT, live = GetParryChance },
+    { label = "Block", key = "block", format = PERCENT, live = GetBlockChance },
+    { label = "Crit taken", key = "crit", format = PERCENT, from = DEFENSE, zeroIsGood = true },
+    {
+        label = "Defense missing",
+        key = "missingDefense",
+        format = NUMBER,
+        from = DEFENSE,
+        zeroIsGood = true,
+    },
+    {
+        label = "Short of crush cap",
+        key = "crushGap",
+        format = PERCENT,
+        from = CRUSH,
+        zeroIsGood = true,
+    },
+    { label = "Damage reduction", key = "damageReduction", format = PERCENT, from = { "armor" } },
+    {
+        label = "Effective health",
+        key = "effectiveHealth",
+        format = NUMBER,
+        from = { "armor", "health" },
+    },
+    { label = "Block value", key = "blockValue", format = NUMBER, live = GetShieldBlock },
 }
 
 local panel, opponentText
@@ -84,10 +106,24 @@ local function buildPanel()
     ns.buildIcons(panel)
 end
 
+-- Shows a hidden number without knowing what it is: we can put it on the screen,
+-- but not do maths with it. So it's your character sheet's number, against a mob
+-- of your own level. Returns false if the game isn't hiding it.
+local function drawLive(line, text)
+    local value = line.live and line.live()
+    if not issecretvalue(value) then return false end
+    text:SetText(line.format:format(value))
+    text:SetTextColor(unpack(ns.LIVE))
+    return true
+end
+
 local function drawLine(line, text, value)
+    if drawLive(line, text) then return end
     text:SetText(value and line.format:format(value) or "?")
 
-    if not value or not line.zeroIsGood then
+    if line.from and ns.isFrozen(line.from) then
+        text:SetTextColor(unpack(ns.FROZEN))
+    elseif not value or not line.zeroIsGood then
         text:SetTextColor(1, 1, 1)
     elseif value == 0 then
         text:SetTextColor(0.3, 1, 0.3)
@@ -112,6 +148,16 @@ local function draw()
 
     ns.drawIcons()
     ns.checkFury()
+end
+
+-- In a fight, a buff changes your block a moment later, and the game doesn't say
+-- when. So keep looking.
+local function keepLive()
+    C_Timer.NewTicker(0.2, function()
+        for i, line in ipairs(LINES) do
+            drawLive(line, valueTexts[i])
+        end
+    end)
 end
 
 -- Everything that can change a number on the panel
@@ -143,6 +189,7 @@ events:SetScript("OnEvent", function(self)
         buildPanel()
         listen(self)
         ns.followHolyShield(draw)
+        keepLive()
     end
     draw()
 end)

@@ -52,6 +52,7 @@ end
 -- Returns your block chance, with Holy Shield's part in it while that's up.
 function ns.readBlock()
     local block = GetBlockChance()
+    ns.hidden.block = issecretvalue(block) or nil
     local shield, redoubt = isUp("holyShield"), isUp("redoubt")
     noticeChange(shield, redoubt)
 

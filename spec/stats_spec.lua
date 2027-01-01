@@ -51,6 +51,33 @@ describe("reading a stat", function()
     end)
 end)
 
+describe("knowing what's hidden", function()
+    local ns
+
+    before_each(function()
+        ns = wow.loadAddon("PALADIN")
+    end)
+
+    it("is frozen while the game hides one of the stats", function()
+        ns.readStat("armor", 5000)
+        ns.readStat("health", 4000)
+        assert.is_false(ns.isFrozen({ "armor", "health" }))
+
+        ns.readStat("armor", wow.hiddenValue())
+        assert.is_true(ns.isFrozen({ "armor", "health" }))
+        assert.is_false(ns.isFrozen({ "health" }))
+
+        ns.readStat("armor", 5000)
+        assert.is_false(ns.isFrozen({ "armor", "health" }))
+    end)
+
+    it("knows when your whole defense skill is hidden", function()
+        wow.setDefense(wow.hiddenValue(), 40)
+        ns.readDefense()
+        assert.is_true(ns.isFrozen({ "defense" }))
+    end)
+end)
+
 describe("reading defense", function()
     local ns
 
@@ -123,6 +150,18 @@ describe("reading the character sheet", function()
         wow.setShield(false)
         assert.equal(0, ns.readSheet().block)
         assert.equal(0, ns.readSheet().blockValue)
+    end)
+
+    it("isn't hiding your block if you have no shield", function()
+        wow.setChances({ dodge = 10, parry = 12, block = wow.hiddenValue() })
+        wow.setBlockValue(wow.hiddenValue())
+        ns.readSheet()
+        assert.is_true(ns.isFrozen({ "block" }))
+        assert.is_true(ns.isFrozen({ "blockValue" }))
+
+        wow.setShield(false)
+        ns.readSheet()
+        assert.is_false(ns.isFrozen({ "block", "blockValue" }))
     end)
 
     it("remembers your block when you swap the shield back in during a fight", function()

@@ -51,6 +51,27 @@ describe("the attack table", function()
         assertChances({ crit = 0, missingDefense = 0 }, 20)
     end)
 
+    it("needs 102.4% on the character sheet to stop a boss from crushing", function()
+        -- With 300 defense, the sheet's miss is 5%
+        sheet.dodge, sheet.parry, sheet.block = 20, 20, 57
+        assertChances({ crushGap = 0.4 }, 63)
+
+        sheet.block = 58
+        assert.equal(0, ns.attackTable(sheet, 63).crushGap)
+    end)
+
+    it("only worries about crushes from mobs 3 levels above you", function()
+        assert.equal(0, ns.attackTable(sheet, 62).crushGap)
+        assertChances({ crushGap = 100 - 4.4 - 9.4 - 11.4 - 19.4 }, 63)
+        assertChances({ crushGap = 100 - 4.2 - 9.2 - 11.2 - 19.2 }, 64)
+    end)
+
+    it("doesn't guess the crush cap with a number missing", function()
+        sheet.parry = nil
+        assert.is_nil(ns.attackTable(sheet, 63).crushGap)
+        assert.equal(0, ns.attackTable(sheet, 60).crushGap)
+    end)
+
     it("never goes below zero", function()
         sheet.dodge = 0.3
         assertChances({ dodge = 0 }, 63)

@@ -43,7 +43,7 @@ local LINES = {
 }
 
 local panel, opponentText
-local shownLevel, shownName
+local shownLevel -- the one the numbers are for
 local valueTexts = {}
 
 -- Adds a piece of text on one side of a line. The lines count from 0.
@@ -133,10 +133,17 @@ local function drawLine(line, text, value)
     end
 end
 
-local function draw()
+-- Draws the line that says who you're up against, and returns their level. The name
+-- can be a hidden one, so all we can do with it is show it.
+local function drawOpponent()
     local level, name = ns.readOpponent()
-    shownLevel, shownName = level, name
-    opponentText:SetText(("vs level %s %s"):format(level or "?", name or "target"))
+    opponentText:SetText(("vs level %s %s"):format(level or "?", name))
+    return level
+end
+
+local function draw()
+    local level = drawOpponent()
+    shownLevel = level
 
     local sheet = ns.readSheet()
     local values = ns.attackTable(sheet, level)
@@ -157,16 +164,17 @@ end
 -- before it starts hiding your stats, so drawing right away would be too early.
 local redraw = ns.oncePerFrame(draw)
 
-local function redrawIfOpponentChanged()
-    local level, name = ns.readOpponent()
-    if level ~= shownLevel or name ~= shownName then redraw() end
+-- The numbers only depend on the level. We can't tell if a hidden name has changed, so
+-- the line with the name is drawn every time.
+local function checkOpponent()
+    if drawOpponent() ~= shownLevel then redraw() end
 end
 
 -- Most events mean that a number has changed. Two of them come all the time, and
 -- usually change nothing.
 local function onEvent(_, event)
     if event == "PLAYER_TARGET_CHANGED" then
-        redrawIfOpponentChanged() -- not for the next mob of the same kind
+        checkOpponent()
     elseif event ~= "UNIT_AURA" or ns.canSeeBuffs() then
         -- If your buffs are hidden, we wouldn't learn anything from looking again
         redraw()
@@ -177,7 +185,7 @@ end
 -- later, and another mob can turn on you. So keep looking.
 local function keepLooking()
     C_Timer.NewTicker(0.2, function()
-        redrawIfOpponentChanged()
+        checkOpponent()
         for i, line in ipairs(LINES) do
             drawLive(line, valueTexts[i])
         end

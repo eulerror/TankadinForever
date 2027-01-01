@@ -10,6 +10,7 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 ### Added
 
+- The panel shows the mob's name in a fight too, even though the game hides it from addons ([#92](https://github.com/eulerror/TankadinForever/issues/92))
 - `/tkd debug` says which stats the game is hiding, which version you have and who you're measured against. Handy if a number looks wrong ([#33](https://github.com/eulerror/TankadinForever/issues/33))
 - Without a target, the panel measures against the highest level mob that's hitting you. It finds them by their nameplates ([#31](https://github.com/eulerror/TankadinForever/issues/31))
 - Dodge, parry, block and block value keep moving in a fight, in blue. Redoubt counts too. Numbers that are still from before the pull turn grey ([#30](https://github.com/eulerror/TankadinForever/issues/30))

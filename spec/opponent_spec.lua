@@ -97,8 +97,8 @@ describe("picking who to measure against", function()
     end)
 
     it("counts a skull that's hitting you as three levels above you", function()
-        wow.setNameplates({ { level = -1, threat = 3, name = wow.hiddenValue() } })
-        assert.same({ 63, "mob" }, { ns.readOpponent() })
+        wow.setNameplates({ { level = -1, threat = 3, name = "Ragnaros" } })
+        assert.same({ 63, "Ragnaros" }, { ns.readOpponent() })
     end)
 
     it("stays with your last target of the fight if it can't see who's on you", function()
@@ -133,11 +133,32 @@ describe("picking who to measure against", function()
         wow.setTarget({ level = -1, name = "Ragnaros" })
         assert.equal("Ragnaros", name())
 
-        wow.setTarget({ level = 61, name = wow.hiddenValue() })
-        assert.equal("target", name())
+        wow.setTarget({ level = 61 })
+        assert.equal("mob", name())
 
         ns.db.alwaysBoss = true
         assert.equal("boss", name())
+    end)
+
+    it("passes a hidden name on, so the panel can show it", function()
+        local target, attacker = wow.hiddenValue(), wow.hiddenValue()
+        wow.setFighting(true)
+        wow.setNameplates({ { level = 59, threat = 3, name = attacker } })
+        wow.setTarget({ level = 61, name = target })
+        local level, name = ns.readOpponent()
+        assert.equal(61, level)
+        assert.is_true(rawequal(target, name))
+
+        wow.setTarget(nil)
+        level, name = ns.readOpponent()
+        assert.equal(59, level)
+        assert.is_true(rawequal(attacker, name))
+
+        -- Your last target of the fight
+        wow.setNameplates({})
+        level, name = ns.readOpponent()
+        assert.equal(61, level)
+        assert.is_true(rawequal(target, name))
     end)
 
     it("keeps the name with the level while the target's hidden", function()

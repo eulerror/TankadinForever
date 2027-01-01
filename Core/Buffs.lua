@@ -2,10 +2,12 @@
 local _, ns = ...
 if ns.dormant then return end
 
+ns.RIGHTEOUS_FURY = 25780
+
 -- A buff has a different number for each rank. Holy Shield's last one is new in
 -- Forever, so the lists for Classic don't have it.
 local BUFFS = {
-    fury = { 25780 },
+    fury = { ns.RIGHTEOUS_FURY },
     holyShield = { 20925, 20927, 20928, 1239570 },
     redoubt = { 20128 },
 }

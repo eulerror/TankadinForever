@@ -31,7 +31,7 @@ function ns.showTooltip(panel)
     local sheet = ns.readSheet()
     sheet.damageReduction = ns.damageReduction(sheet.armor, sheet.level)
 
-    GameTooltip:SetOwner(panel, "ANCHOR_TOP")
+    GameTooltip:SetOwner(panel, "ANCHOR_RIGHT") -- above the panel, it would cover the icons
     GameTooltip:AddLine("Your character sheet")
     for _, line in ipairs(LINES) do
         local value = sheet[line.key]

@@ -50,6 +50,12 @@ describe("typing /tkd debug", function()
         assert.truthy(said:find("you're level ?, against level ?", 1, true))
     end)
 
+    it("says so if the mob's name is hidden", function()
+        wow.setTarget({ level = 62, name = wow.hiddenValue() })
+        local said = wow.type("/tkd debug")
+        assert.truthy(said:find("against level 62 (its name is hidden)", 1, true))
+    end)
+
     it("doesn't mind capitals or spaces", function()
         assert.truthy(wow.type("/tkd  DEBUG "):find("version", 1, true))
     end)

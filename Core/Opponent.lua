@@ -7,17 +7,17 @@ local NAMEPLATES = 40 -- the most the game can show
 local ON_YOU = 2 -- from this threat on, a mob is hitting you and not somebody else
 
 local fought -- your last target in this fight
+local last -- the last one we could read
 
--- Returns a mob's level and name, or nil when the game is hiding them.
+-- Returns a mob's level and name, or nil when the game is hiding its level.
 local function readMob(unit, myLevel)
     local level, kind = UnitLevel(unit), UnitClassification(unit)
     if issecretvalue(level) or issecretvalue(kind) then return nil end
     -- The game says -1 when it shows a skull instead of a level
     if level < 1 or kind == "worldboss" then level = myLevel + BOSS end
 
-    -- Not the last name we saw: that could be another mob
     local name = UnitName(unit)
-    if issecretvalue(name) then name = unit == "target" and "target" or "mob" end
+    if not issecretvalue(name) and not name then name = "mob" end
     return level, name
 end
 
@@ -61,14 +61,16 @@ end
 
 -- Returns the level and name of your target if you can fight it. Without one, it's
 -- what's hitting you, or the last thing you targeted in this fight. Otherwise it's a
--- mob a few levels above you, which is up to the settings.
+-- mob a few levels above you, which is up to the settings. In a fight the name can be
+-- hidden: you can put it on the screen, but even "if name then" is an error.
 function ns.readOpponent()
     local myLevel = ns.readStat("level", UnitLevel("player"))
-    if not myLevel then return nil end -- hidden since you logged in
+    if not myLevel then return nil, "mob" end -- hidden since you logged in
     if ns.db.alwaysBoss then return myLevel + BOSS, "boss" end
 
-    -- If the target is hidden, readStat stays with the last one it saw
     local level, name = findOpponent(myLevel)
-    return ns.readStat("opponentLevel", level) or myLevel + ns.db.offset,
-        ns.readStat("opponentName", name) or "target"
+    if level then last = { level = level, name = name } end
+    -- If your target is hidden, stay with the last one
+    if last then return last.level, last.name end
+    return myLevel + ns.db.offset, "target"
 end

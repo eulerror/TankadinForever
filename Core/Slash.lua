@@ -20,8 +20,9 @@ end
 local function debug()
     local myLevel = ns.readSheet().level -- this also looks up what's hidden right now
     local level, name = ns.readOpponent()
+    if issecretvalue(name) then name = "(its name is hidden)" end
     say("version " .. ns.version)
-    say(("you're level %s, against level %s %s"):format(myLevel or "?", level or "?", name or ""))
+    say(("you're level %s, against level %s %s"):format(myLevel or "?", level or "?", name))
     say("hidden right now: " .. list(ns.hidden))
     say("hidden since you logged in: " .. list(ns.everHidden))
 end

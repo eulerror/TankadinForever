@@ -8,6 +8,10 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 ## [Unreleased]
 
+### Changed
+
+- `/tkd debug` also says where your talent points are ([#35](https://github.com/eulerror/TankadinForever/issues/35))
+
 ## [0.5.0] - 2027-01-01
 
 ### Added

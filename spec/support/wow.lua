@@ -218,6 +218,62 @@ function wow.auraSounds()
     return sounds
 end
 
+-- Your points in each talent, by tree and number, like { protection = { [20468] = 3 } },
+-- or nil for a paladin without talents. The game keeps them all in one big tree, and
+-- has nothing to say about a tree without points.
+function wow.setTalents(trees)
+    local groups = { { 594, "holy" }, { 267, "protection" }, { 184, "retribution" } }
+    local nodes, spent = {}, {}
+    for group, tree in ipairs(groups) do
+        for spell, rank in pairs(trees and trees[tree[2]] or {}) do
+            table.insert(nodes, { activeRank = rank, entryIDs = { spell + 1000000 } })
+            spent[group] = (spent[group] or 0) + rank
+        end
+    end
+
+    _G.C_ClassTalents = {
+        GetActiveConfigID = function()
+            return trees and 77
+        end,
+    }
+    _G.C_Traits = {
+        GetConfigInfo = function(config)
+            return config == 77 and { treeIDs = { 1100 } } or nil
+        end,
+        GetGroupDisplayInfoByTreeID = function(bigTree)
+            assert(bigTree == 1100)
+            local infos = {}
+            for group, tree in ipairs(groups) do
+                table.insert(infos, { groupID = group, skillLineID = tree[1] })
+            end
+            return infos
+        end,
+        GetGroupCurrencyInfo = function(config, ids)
+            assert(config == 77)
+            local points = spent[ids[1]]
+            if not points or points == 0 then return {} end
+            return { { currencyInfos = { { spent = points } } } }
+        end,
+        GetTreeNodes = function(bigTree)
+            assert(bigTree == 1100)
+            local ids = {}
+            for id in ipairs(nodes) do
+                table.insert(ids, id)
+            end
+            return ids
+        end,
+        GetNodeInfo = function(config, id)
+            return config == 77 and nodes[id] or nil
+        end,
+        GetEntryInfo = function(_, entry)
+            return { definitionID = entry + 1000000 }
+        end,
+        GetDefinitionInfo = function(definition)
+            return { spellID = definition - 2000000 }
+        end,
+    }
+end
+
 function wow.setKnownSpells(ids)
     _G.C_SpellBook = {
         IsSpellKnown = function(id)

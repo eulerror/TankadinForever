@@ -11,6 +11,7 @@ Core\Settings.lua
 Core\OncePerFrame.lua
 Core\Stats.lua
 Core\Buffs.lua
+Core\Talents.lua
 Core\HolyShield.lua
 Core\Opponent.lua
 Core\AttackTable.lua

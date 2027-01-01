@@ -16,6 +16,18 @@ local function list(stats)
     return #names > 0 and table.concat(names, ", ") or "nothing"
 end
 
+-- Your points in each tree, like the talent window shows them.
+local function describeTalents()
+    local points = ns.readTreePoints()
+    if not points then return "none that I can read" end
+    return ("%s holy, %s protection, %s retribution, with %s in Improved Righteous Fury"):format(
+        points.holy or "?",
+        points.protection or "?",
+        points.retribution or "?",
+        ns.readTalent(ns.IMPROVED_FURY)
+    )
+end
+
 -- What we'd like to know when somebody says a number is wrong.
 local function debug()
     local myLevel = ns.readSheet().level -- this also looks up what's hidden right now
@@ -23,6 +35,7 @@ local function debug()
     if issecretvalue(name) then name = "(its name is hidden)" end
     say("version " .. ns.version)
     say(("you're level %s, against level %s %s"):format(myLevel or "?", level or "?", name))
+    say("talents: " .. describeTalents())
     say("hidden right now: " .. list(ns.hidden))
     say("hidden since you logged in: " .. list(ns.everHidden))
 end

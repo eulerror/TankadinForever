@@ -51,7 +51,7 @@ end
 
 function ns.checkFury()
     -- Other paladins turn Righteous Fury off on purpose, so leave them alone
-    local isTank = ns.knowsHolyShield()
+    local isTank = ns.holyShieldRank() ~= nil
     updateSound(isTank and ns.db.furySound)
 
     local buff = ns.readBuff("fury")

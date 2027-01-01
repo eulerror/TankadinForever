@@ -1,4 +1,4 @@
--- Works out how much of a hit you soak up.
+-- Works out how much of a beating you can take.
 local _, ns = ...
 if ns.dormant then return end
 
@@ -16,4 +16,12 @@ end
 function ns.damageReduction(armor, attackerLevel)
     if not armor or not attackerLevel then return nil end
     return math.min(CAP, 100 * armor / (armor + armorForHalf(attackerLevel)))
+end
+
+-- Returns how much physical damage it takes to kill you from full health, with
+-- your armor counted in. If half of every hit gets through, your health lasts
+-- twice as long.
+function ns.effectiveHealth(health, damageReduction)
+    if not health or not damageReduction then return nil end
+    return health / (1 - damageReduction / 100)
 end

@@ -104,6 +104,19 @@ function wow.setArmor(armor)
     end
 end
 
+-- How much damage a block takes off.
+function wow.setBlockValue(value)
+    _G.GetShieldBlock = function()
+        return value
+    end
+end
+
+function wow.setHealth(health)
+    _G.UnitHealthMax = function()
+        return health
+    end
+end
+
 function wow.setLevel(level)
     myLevel = level
     _G.UnitLevel = function(who)

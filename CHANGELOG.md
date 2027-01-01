@@ -10,6 +10,7 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 ### Added
 
+- Your effective health, which is how much physical damage it takes to kill you, and how much each block takes off ([#20](https://github.com/eulerror/TankadinForever/issues/20))
 - How much physical damage your armor stops, against your target's level ([#19](https://github.com/eulerror/TankadinForever/issues/19))
 - How far you are from pushing crushing blows off the table ([#18](https://github.com/eulerror/TankadinForever/issues/18))
 - The chance to get crit, and how much defense you're missing until it's gone ([#17](https://github.com/eulerror/TankadinForever/issues/17))

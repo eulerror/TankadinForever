@@ -8,6 +8,10 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 ## [Unreleased]
 
+### Added
+
+- The chance to get crit, and how much defense you're missing until it's gone ([#17](https://github.com/eulerror/TankadinForever/issues/17))
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

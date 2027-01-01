@@ -4,15 +4,20 @@ if ns.dormant then return end
 
 local WIDTH, LINE_HEIGHT, PADDING = 190, 14, 8
 
-local CHANCES = {
-    { label = "Miss", key = "miss" },
-    { label = "Dodge", key = "dodge" },
-    { label = "Parry", key = "parry" },
-    { label = "Block", key = "block" },
+local PERCENT, NUMBER = "%.2f%%", "%d"
+
+-- With zeroIsGood, a line is green at zero and red above it
+local LINES = {
+    { label = "Miss", key = "miss", format = PERCENT },
+    { label = "Dodge", key = "dodge", format = PERCENT },
+    { label = "Parry", key = "parry", format = PERCENT },
+    { label = "Block", key = "block", format = PERCENT },
+    { label = "Crit taken", key = "crit", format = PERCENT, zeroIsGood = true },
+    { label = "Defense missing", key = "missingDefense", format = NUMBER, zeroIsGood = true },
 }
 
 local panel, opponentText
-local chanceTexts = {}
+local valueTexts = {}
 
 -- Adds a piece of text on one side of a line. The lines count from 0.
 local function addText(line, side, font)
@@ -42,7 +47,7 @@ end
 
 local function buildPanel()
     panel = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-    panel:SetSize(WIDTH, 2 * PADDING + (2 + #CHANCES) * LINE_HEIGHT)
+    panel:SetSize(WIDTH, 2 * PADDING + (2 + #LINES) * LINE_HEIGHT)
     panel:SetScale(ns.db.scale)
     local point, screenPoint, x, y = unpack(ns.db.point)
     panel:SetPoint(point, UIParent, screenPoint, x, y)
@@ -65,9 +70,21 @@ local function buildPanel()
     opponentText:SetJustifyH("LEFT")
     opponentText:SetWordWrap(false)
 
-    for i, chance in ipairs(CHANCES) do
-        addText(1 + i, "LEFT", "GameFontNormalSmall"):SetText(chance.label)
-        chanceTexts[chance.key] = addText(1 + i, "RIGHT", "GameFontHighlightSmall")
+    for i, line in ipairs(LINES) do
+        addText(1 + i, "LEFT", "GameFontNormalSmall"):SetText(line.label)
+        valueTexts[i] = addText(1 + i, "RIGHT", "GameFontHighlightSmall")
+    end
+end
+
+local function drawLine(line, text, value)
+    text:SetText(value and line.format:format(value) or "?")
+
+    if not value or not line.zeroIsGood then
+        text:SetTextColor(1, 1, 1)
+    elseif value == 0 then
+        text:SetTextColor(0.3, 1, 0.3)
+    else
+        text:SetTextColor(1, 0.3, 0.3)
     end
 end
 
@@ -75,10 +92,9 @@ local function draw()
     local level, name = ns.readOpponent()
     opponentText:SetText(("vs level %s %s"):format(level or "?", name or "target"))
 
-    local chances = ns.attackTable(ns.readSheet(), level)
-    for key, text in pairs(chanceTexts) do
-        local chance = chances[key]
-        text:SetText(chance and ("%.2f%%"):format(chance) or "?")
+    local values = ns.attackTable(ns.readSheet(), level)
+    for i, line in ipairs(LINES) do
+        drawLine(line, valueTexts[i], values[line.key])
     end
 end
 

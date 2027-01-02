@@ -2,7 +2,7 @@
 ## Title: Tankadin Forever
 ## Notes: Tanking stat sheet for protection paladins.
 ## Author: Daniel Contreras
-## Version: 0.5.0
+## Version: 0.6.0
 ## SavedVariables: TankadinDB
 ## IconTexture: Interface\Icons\Spell_Holy_SealOfFury
 

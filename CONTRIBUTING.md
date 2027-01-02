@@ -16,7 +16,7 @@ Nice, the more the merrier. You don't have to write code: telling me a number lo
 
 For anything bigger than a small fix, open an issue first. It'd be a shame if you spent an evening on something that's already half done.
 
-Then fork the repo, make a branch, and put your copy in your `AddOns` folder. The [README](README.md#trying-it-anyway) shows how, just use your fork's address. In game, `/reload` picks up most changes. If you touched the `.toc`, restart WoW.
+Then fork the repo, make a branch, and put your copy in your `AddOns` folder. The [README](README.md#installing-it-by-hand) shows how, just use your fork's address. In game, `/reload` picks up most changes. If you touched the `.toc`, restart WoW.
 
 ### Things to know about Forever
 

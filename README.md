@@ -38,20 +38,16 @@ Curious where the numbers come from? They're all on [one page](docs/combat-rules
 
 The tank in the pictures is made up, gear and all. The pictures are drawn from what the addon shows, with the game's own art.
 
-## Is this the one on CurseForge?
+## Installing it by hand
 
-Not yet. This is the same addon, rebuilt from scratch, and it takes over at 1.0. Nearly everything from the old one is back, and a lot of it works better. Your settings come along too. See the [milestones](https://github.com/eulerror/TankadinForever/milestones) for what's left.
-
-## Trying it anyway
-
-It uses the same folder as the CurseForge version, so move that one out of `AddOns` first. Then, with WoW closed:
+CurseForge is easier, and it keeps the addon up to date for you. If you'd rather do it yourself, close WoW first:
 
 1. Download the zip from the [latest release](https://github.com/eulerror/TankadinForever/releases/latest). Take the one that starts with `TankadinForever-v`, not "Source code". WoW won't load that one.
 2. Unpack it into `<your WoW folder>\_forever_\Interface\AddOns`.
 
 Log in on your paladin, and the panel shows up to the right of your character. Drag it wherever you like, and right-click it for the options. To update, do the same again with the new zip.
 
-Want the newest changes before they're released? Clone it into that folder instead, and run `git pull` to update:
+Want the newest changes before they're released? Move the addon you have out of `AddOns`, clone this into that folder instead, and run `git pull` to update:
 
 ```shell
 git clone https://github.com/eulerror/TankadinForever.git

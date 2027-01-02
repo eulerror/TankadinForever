@@ -4,9 +4,23 @@ What's new in each version, for the people playing with it.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything up to 0.3.3 is the old version on [CurseForge](https://www.curseforge.com/wow/addons/tankadin-forever).
+Version 1.0.0 is a rebuild from scratch. While it was being built, 0.1.0 to 0.7.0 were only on GitHub. If you got the addon from [CurseForge](https://www.curseforge.com/wow/addons/tankadin-forever), you went straight from 0.3.3 to 1.0.0.
 
 ## [Unreleased]
+
+## [1.0.0] - 2027-01-02
+
+The addon is rebuilt from scratch. Your settings and the panel's position carry over.
+
+### If you're coming from 0.3.3
+
+- Your armor stops more against bosses and other mobs from level 60 on. The old version used Burning Crusade's formula. With 7285 armor, a boss hits you for 55.9% less instead of 50%, and your effective health goes up with it
+- You hear it right away when Righteous Fury drops, even in the middle of a fight. The setting to repeat the sound is gone, because the game doesn't tell addons when it's back up
+- Hover over the panel to see if your gear can reach the crush cap against a boss, and what Iron Creed does for you
+- The sound and the big text of the Righteous Fury warning have their own settings
+- `/tkd hide` only hides the panel. You still get the Righteous Fury warning
+- Expertise moved from the panel to the tooltip
+- The crush cap is always on the panel. It says 0.00% when your target can't crush you
 
 ### Added
 
@@ -97,7 +111,8 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 - Your settings are saved between sessions ([#2](https://github.com/eulerror/TankadinForever/issues/2))
 - The addon loads on paladins, and stays asleep on everyone else ([#1](https://github.com/eulerror/TankadinForever/issues/1))
 
-[Unreleased]: https://github.com/eulerror/TankadinForever/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/eulerror/TankadinForever/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/eulerror/TankadinForever/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/eulerror/TankadinForever/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/eulerror/TankadinForever/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/eulerror/TankadinForever/compare/v0.4.0...v0.5.0

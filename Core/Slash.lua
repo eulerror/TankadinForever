@@ -36,6 +36,7 @@ local function debug()
     say("version " .. ns.version)
     say(("you're level %s, against level %s %s"):format(myLevel or "?", level or "?", name))
     say("talents: " .. describeTalents())
+    if ns.shouldSleep() then say("asleep, because you're not Protection") end
     say("hidden right now: " .. list(ns.hidden))
     say("hidden since you logged in: " .. list(ns.everHidden))
 end

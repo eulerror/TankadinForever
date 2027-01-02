@@ -8,6 +8,10 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 ## [Unreleased]
 
+### Added
+
+- The addon goes to sleep in Holy and Retribution, and wakes up when you switch back to Protection ([#37](https://github.com/eulerror/TankadinForever/issues/37))
+
 ### Changed
 
 - Your effective health counts Improved Righteous Fury, as long as Righteous Fury is up ([#36](https://github.com/eulerror/TankadinForever/issues/36))

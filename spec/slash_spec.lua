@@ -30,6 +30,12 @@ describe("typing /tkd debug", function()
         assert.truthy(wow.type("/tkd debug"):find("talents: none that I can read", 1, true))
     end)
 
+    it("says so if it's asleep", function()
+        assert.is_nil(wow.type("/tkd debug"):find("asleep", 1, true))
+        wow.setTalents({ holy = { [1] = 5 } })
+        assert.truthy(wow.type("/tkd debug"):find("asleep, because you're not", 1, true))
+    end)
+
     it("lists what's hidden now, and what has been since you logged in", function()
         local said = wow.type("/tkd debug")
         assert.truthy(said:find("hidden right now: nothing", 1, true))

@@ -11,25 +11,29 @@ local endsAt, changedAt = 0, -SETTLE
 local usualBlock -- without Holy Shield or Redoubt
 local seen, redraw
 
+local ranks = {}
+for _, id in ipairs(ns.BUFFS.holyShield) do
+    ranks[id] = true
+end
+
 -- In a fight the buff is hidden, but the game still tells us what you cast.
+local casts = CreateFrame("Frame")
+casts:SetScript("OnEvent", function(_, _, _, _, spell)
+    if issecretvalue(spell) or not ranks[spell] then return end
+    changedAt = GetTime()
+    endsAt = changedAt + SECONDS
+    redraw()
+    C_Timer.After(SECONDS, redraw)
+end)
+
 -- Give it the function that redraws the panel.
 function ns.followHolyShield(redrawPanel)
     redraw = redrawPanel
+    casts:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+end
 
-    local ranks = {}
-    for _, id in ipairs(ns.BUFFS.holyShield) do
-        ranks[id] = true
-    end
-
-    local events = CreateFrame("Frame")
-    events:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
-    events:SetScript("OnEvent", function(_, _, _, _, spell)
-        if issecretvalue(spell) or not ranks[spell] then return end
-        changedAt = GetTime()
-        endsAt = changedAt + SECONDS
-        redraw()
-        C_Timer.After(SECONDS, redraw)
-    end)
+function ns.stopFollowingHolyShield()
+    casts:UnregisterAllEvents()
 end
 
 -- Is a buff up? True, false, or nil while the game hides it.

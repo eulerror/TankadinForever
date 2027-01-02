@@ -93,14 +93,21 @@ local function drawCooldown()
     end
 end
 
+-- Fires all the time in a fight, so this only redraws the cooldown
+local cooldowns = CreateFrame("Frame")
+cooldowns:SetScript("OnEvent", ns.oncePerFrame(drawCooldown))
+
+function ns.followCooldown()
+    cooldowns:RegisterEvent("SPELL_UPDATE_COOLDOWN")
+end
+
+function ns.stopFollowingCooldown()
+    cooldowns:UnregisterAllEvents()
+end
+
 function ns.buildIcons(panel)
     buildFury(panel)
     buildShield(panel)
-
-    -- Fires all the time in a fight, so this only redraws the cooldown
-    local events = CreateFrame("Frame")
-    events:RegisterEvent("SPELL_UPDATE_COOLDOWN")
-    events:SetScript("OnEvent", ns.oncePerFrame(drawCooldown))
 
     -- Keeps the icons on your screen too when you drag the panel to the top
     panel:SetClampRectInsets(0, 0, GAP + SIZE, 0)

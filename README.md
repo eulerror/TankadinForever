@@ -22,7 +22,7 @@ It's all worked out against your target's level, so it's just as handy in the De
 
 ## So what's in here?
 
-The same addon, rebuilt from scratch, one piece at a time. **The panel is back, but it's still leveling.** So far it shows your miss, dodge, parry and block, how often you get crit, how far you are from the crush cap, and how much of a beating you can take, against your target. Without one, it's against the strongest mob that's hitting you, or one three levels above you if nothing is. An icon above the panel turns red when Righteous Fury is down, and you'll hear it when it drops. Next to it, you can see how long Holy Shield has left. In a fight, the game hides most of your stats from addons: blue numbers are live anyway, and grey ones are from before the pull. Stick with CurseForge until 1.0, and see the [milestones](https://github.com/eulerror/TankadinForever/milestones) for what's coming.
+The same addon, rebuilt from scratch, one piece at a time. **The panel is back, but it's still leveling.** So far it shows your miss, dodge, parry and block, how often you get crit, how far you are from the crush cap, how much of a beating you can take, and your Holy damage and hit for threat, against your target. Without one, it's against the strongest mob that's hitting you, or one three levels above you if nothing is. An icon above the panel turns red when Righteous Fury is down, and you'll hear it when it drops. Next to it, you can see how long Holy Shield has left. In a fight, the game hides most of your stats from addons: blue numbers are live anyway, and grey ones are from before the pull. Stick with CurseForge until 1.0, and see the [milestones](https://github.com/eulerror/TankadinForever/milestones) for what's coming.
 
 It only wakes up on paladins, and only in Protection. Your other characters won't even know it's there, and it won't yell about Righteous Fury while you're healing.
 
@@ -56,6 +56,7 @@ git clone https://github.com/eulerror/TankadinForever.git
 | `Core/Opponent.lua` | Picks who your numbers are measured against |
 | `Core/AttackTable.lua` | Works out miss, dodge, parry, block, crit and the crush cap against that level |
 | `Core/Toughness.lua` | Works out how much damage your armor stops, and your effective health |
+| `Core/Threat.lua` | Reads your Holy damage and hit, and knows the hit caps |
 | `Core/Slash.lua` | What you can type in the chat, like `/tkd debug` |
 | `UI/Tooltip.lua` | Shows your character sheet's numbers when you hover over the panel |
 | `UI/Icons.lua` | Draws the icons above the panel |

@@ -15,6 +15,7 @@ local LINES = {
     { label = "Armor", key = "armor", format = "%d" },
     { label = "Damage reduction", key = "damageReduction", format = "%.2f%%", from = { "armor" } },
     { label = "Health", key = "health", format = "%d" },
+    { label = "Expertise", key = "expertise", format = "%.2f%%", hideZero = true },
 }
 
 function ns.explainDifference(myLevel, opponentLevel)
@@ -82,6 +83,7 @@ end
 function ns.showTooltip(panel)
     local sheet = ns.readSheet()
     sheet.damageReduction = ns.damageReduction(sheet.armor, sheet.level)
+    sheet.expertise = ns.readThreat().expertise
 
     GameTooltip:SetOwner(panel, "ANCHOR_RIGHT") -- above the panel, it would cover the icons
     GameTooltip:AddLine("Your character sheet")
@@ -92,7 +94,9 @@ function ns.showTooltip(panel)
         if ns.isFrozen(line.from or { line.key }) then
             red, green, blue = unpack(ns.FROZEN)
         end
-        GameTooltip:AddDoubleLine(line.label, text, 1, 0.82, 0, red, green, blue)
+        if value ~= 0 or not line.hideZero then
+            GameTooltip:AddDoubleLine(line.label, text, 1, 0.82, 0, red, green, blue)
+        end
     end
 
     GameTooltip:AddLine(" ")

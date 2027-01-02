@@ -5,13 +5,15 @@ if ns.dormant then return end
 local WIDTH, LINE_HEIGHT, PADDING = 190, 14, 8
 
 local PERCENT, NUMBER = "%.2f%%", "%d"
+local ROUNDING = 0.005 -- a 7.996% says 8.00%, so it should count as 8
 
 local DEFENSE = { "defense", "defenseBonus" }
 local CRUSH = { "defense", "defenseBonus", "dodge", "parry", "block" }
 
 -- With zeroIsGood, a line is green at zero and red above it. While the game hides
 -- your stats, a line with live keeps showing what that function returns, and the
--- others turn grey if they're worked out from a hidden one.
+-- others turn grey if they're worked out from a hidden one. With cap, a line also says
+-- how much you need. With setting, it's only there if that setting is on.
 local LINES = {
     { label = "Miss", key = "miss", format = PERCENT, from = DEFENSE },
     { label = "Dodge", key = "dodge", format = PERCENT, live = GetDodgeChance },
@@ -40,10 +42,34 @@ local LINES = {
         from = { "armor", "health" },
     },
     { label = "Block value", key = "blockValue", format = NUMBER, live = GetShieldBlock },
+    {
+        label = "Holy damage",
+        key = "holyDamage",
+        format = NUMBER,
+        live = ns.holyDamage,
+        setting = "showThreat",
+    },
+    {
+        label = "Hit",
+        key = "hit",
+        cap = "hitCap",
+        format = PERCENT,
+        from = { "hit", "hitRating" },
+        setting = "showThreat",
+    },
+    {
+        label = "Spell hit",
+        key = "spellHit",
+        cap = "spellHitCap",
+        format = PERCENT,
+        from = { "spellHit", "spellHitRating" },
+        setting = "showThreat",
+    },
 }
 
 local panel, opponentText
 local shownLevel -- the one the numbers are for
+local shownLines = {} -- the ones your settings ask for
 local valueTexts = {}
 local ticker -- only runs while the addon is awake
 
@@ -74,8 +100,12 @@ local function makeMovable()
 end
 
 local function buildPanel()
+    for _, line in ipairs(LINES) do
+        if not line.setting or ns.db[line.setting] then table.insert(shownLines, line) end
+    end
+
     panel = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-    panel:SetSize(WIDTH, 2 * PADDING + (2 + #LINES) * LINE_HEIGHT)
+    panel:SetSize(WIDTH, 2 * PADDING + (2 + #shownLines) * LINE_HEIGHT)
     panel:SetScale(ns.db.scale)
     local point, screenPoint, x, y = unpack(ns.db.point)
     panel:SetPoint(point, UIParent, screenPoint, x, y)
@@ -100,7 +130,7 @@ local function buildPanel()
     opponentText:SetJustifyH("LEFT")
     opponentText:SetWordWrap(false)
 
-    for i, line in ipairs(LINES) do
+    for i, line in ipairs(shownLines) do
         addText(1 + i, "LEFT", "GameFontNormalSmall"):SetText(line.label)
         valueTexts[i] = addText(1 + i, "RIGHT", "GameFontHighlightSmall")
     end
@@ -119,12 +149,16 @@ local function drawLive(line, text)
     return true
 end
 
-local function drawLine(line, text, value)
+local function drawLine(line, text, value, cap)
     if drawLive(line, text) then return end
-    text:SetText(value and line.format:format(value) or "?")
+    local words = value and line.format:format(value) or "?"
+    if cap then words = ("%s / %g%%"):format(words, cap) end
+    text:SetText(words)
 
     if line.from and ns.isFrozen(line.from) then
         text:SetTextColor(unpack(ns.FROZEN))
+    elseif value and cap and value >= cap - ROUNDING then
+        text:SetTextColor(0.3, 1, 0.3)
     elseif not value or not line.zeroIsGood then
         text:SetTextColor(1, 1, 1)
     elseif value == 0 then
@@ -155,8 +189,12 @@ local function draw()
         ns.effectiveHealth(sheet.health, values.damageReduction, ns.furyReduction())
     values.blockValue = sheet.blockValue
 
-    for i, line in ipairs(LINES) do
-        drawLine(line, valueTexts[i], values[line.key])
+    local threat = ns.readThreat()
+    values.holyDamage, values.hit, values.spellHit = threat.holyDamage, threat.hit, threat.spellHit
+    values.hitCap, values.spellHitCap = ns.hitCaps(sheet.level, level)
+
+    for i, line in ipairs(shownLines) do
+        drawLine(line, valueTexts[i], values[line.key], values[line.cap])
     end
 
     ns.drawIcons()
@@ -189,7 +227,7 @@ end
 -- later, and another mob can turn on you. So keep looking.
 local function lookAgain()
     checkOpponent()
-    for i, line in ipairs(LINES) do
+    for i, line in ipairs(shownLines) do
         drawLive(line, valueTexts[i])
     end
 end
@@ -201,6 +239,8 @@ local function listen(frame)
     frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
     frame:RegisterEvent("COMBAT_RATING_UPDATE")
     frame:RegisterEvent("SKILL_LINES_CHANGED")
+    frame:RegisterEvent("SPELL_POWER_CHANGED")
+    frame:RegisterEvent("PLAYER_DAMAGE_DONE_MODS")
     frame:RegisterEvent("SPELLS_CHANGED")
     frame:RegisterEvent("PLAYER_TALENT_UPDATE")
     frame:RegisterEvent("TRAIT_CONFIG_UPDATED") -- you spent a talent point

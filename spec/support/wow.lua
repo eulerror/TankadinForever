@@ -168,6 +168,28 @@ function wow.setHealth(health)
     end
 end
 
+-- Your Holy damage and expertise, and your hit in the two parts the game gives you:
+-- hitRating is from gear, and hit is the rest. The same goes for spellHit.
+function wow.setThreat(stats)
+    _G.CR_HIT_MELEE, _G.CR_HIT_SPELL = 6, 8
+    _G.GetSpellBonusDamage = function(school)
+        return school == 2 and stats.holyDamage or 0
+    end
+    _G.GetCombatRatingBonus = function(rating)
+        if rating == 6 then return stats.hitRating end
+        return rating == 8 and stats.spellHitRating or 0
+    end
+    _G.GetHitModifier = function()
+        return stats.hit
+    end
+    _G.GetSpellHitModifier = function()
+        return stats.spellHit
+    end
+    _G.GetExpertisePercent = function()
+        return stats.expertise, 99, 99
+    end
+end
+
 -- The buffs on you, by number, like { [25780] = {} }. When the game hides them, it
 -- acts as if you had none.
 function wow.setBuffs(buffs, options)

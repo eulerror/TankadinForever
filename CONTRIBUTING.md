@@ -49,7 +49,7 @@ On Windows, busted takes some work to set up. Feel free to skip it, since the PR
 
 - One change per PR. Two small ones are easier to look at than one big one.
 - Say what it changes and why, and what you tried in game.
-- If you change how a number is worked out, add a test for it, and say where the formula comes from.
+- If you change how a number is worked out, add a test for it, and put the formula and where it comes from on the [combat rules page](docs/combat-rules.md).
 - If players will notice it, add a line under `[Unreleased]` in the [changelog](CHANGELOG.md).
 
 If it's your first PR here, the checks wait until I've had a look. After that they run on their own, and all of them have to be green before it can go in.

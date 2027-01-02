@@ -14,13 +14,20 @@ local CRUSH = { "defense", "defenseBonus", "dodge", "parry", "block" }
 -- your stats, a line with live keeps showing what that function returns, and the
 -- others turn grey if they're worked out from a hidden one. With cap, a line also says
 -- how much you need. With setting, it's only there if that setting is on. Without a
--- label, the value gets the whole line.
+-- label, the value gets the whole line. With newSection, there's a thin line above it.
 local LINES = {
     { label = "Miss", key = "miss", format = PERCENT, from = DEFENSE },
     { label = "Dodge", key = "dodge", format = PERCENT, live = GetDodgeChance },
     { label = "Parry", key = "parry", format = PERCENT, live = GetParryChance },
     { label = "Block", key = "block", format = PERCENT, live = GetBlockChance },
-    { label = "Crit taken", key = "crit", format = PERCENT, from = DEFENSE, zeroIsGood = true },
+    {
+        label = "Crit taken",
+        key = "crit",
+        format = PERCENT,
+        from = DEFENSE,
+        zeroIsGood = true,
+        newSection = true,
+    },
     {
         label = "Defense missing",
         key = "missingDefense",
@@ -35,7 +42,13 @@ local LINES = {
         from = CRUSH,
         zeroIsGood = true,
     },
-    { label = "Damage reduction", key = "damageReduction", format = PERCENT, from = { "armor" } },
+    {
+        label = "Damage reduction",
+        key = "damageReduction",
+        format = PERCENT,
+        from = { "armor" },
+        newSection = true,
+    },
     {
         label = "Effective health",
         key = "effectiveHealth",
@@ -49,6 +62,7 @@ local LINES = {
         format = NUMBER,
         live = ns.holyDamage,
         setting = "showThreat",
+        newSection = true,
     },
     {
         label = "Hit",
@@ -71,6 +85,7 @@ local LINES = {
         format = "%s",
         live = ns.readResistances,
         setting = "showResist",
+        newSection = true,
     },
 }
 
@@ -86,6 +101,17 @@ local function addText(line, side, font)
     local x = side == "LEFT" and PADDING or -PADDING
     text:SetPoint("TOP" .. side, x, -PADDING - line * LINE_HEIGHT)
     return text
+end
+
+-- Draws a thin line across the panel, in the gap above a new section.
+local function addDivider(line)
+    local divider = panel:CreateTexture(nil, "ARTWORK")
+    divider:SetColorTexture(0.8, 0.65, 0.25, 0.4) -- the gold of the border, but fainter
+    divider:SetHeight(1)
+    -- Two pixels down is halfway between the texts, because there's some air below each
+    local y = -PADDING - line * LINE_HEIGHT - 2
+    divider:SetPoint("TOPLEFT", PADDING, y)
+    divider:SetPoint("TOPRIGHT", -PADDING, y)
 end
 
 -- Lets you drag the panel, and saves where you drop it.
@@ -112,7 +138,6 @@ local function buildPanel()
     end
 
     panel = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-    panel:SetSize(WIDTH, 2 * PADDING + (2 + #shownLines) * LINE_HEIGHT)
     panel:SetScale(ns.db.scale)
     local point, screenPoint, x, y = unpack(ns.db.point)
     panel:SetPoint(point, UIParent, screenPoint, x, y)
@@ -137,10 +162,17 @@ local function buildPanel()
     opponentText:SetJustifyH("LEFT")
     opponentText:SetWordWrap(false)
 
+    local place = 2 -- below the title and your opponent
     for i, line in ipairs(shownLines) do
-        if line.label then addText(1 + i, "LEFT", "GameFontNormalSmall"):SetText(line.label) end
-        valueTexts[i] = addText(1 + i, line.label and "RIGHT" or "LEFT", "GameFontHighlightSmall")
+        if line.newSection then
+            addDivider(place)
+            place = place + 0.5 -- the gap is half a line
+        end
+        if line.label then addText(place, "LEFT", "GameFontNormalSmall"):SetText(line.label) end
+        valueTexts[i] = addText(place, line.label and "RIGHT" or "LEFT", "GameFontHighlightSmall")
+        place = place + 1
     end
+    panel:SetSize(WIDTH, 2 * PADDING + place * LINE_HEIGHT)
 
     ns.buildIcons(panel)
 end

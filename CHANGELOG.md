@@ -11,6 +11,7 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 ### Added
 
 - An options page. Right-click the panel, or look under Options > AddOns ([#42](https://github.com/eulerror/TankadinForever/issues/42))
+- Chat commands: `/tkd` opens the options, and there's `lock`, `unlock`, `show`, `hide`, `boss` and `reset`. Type `/tkd help` to see what they do ([#43](https://github.com/eulerror/TankadinForever/issues/43))
 - Your Holy damage, and your melee and spell hit next to what you need against your target. If you have expertise, it's in the tooltip ([#39](https://github.com/eulerror/TankadinForever/issues/39))
 - Your resistances, all five on one line. Off by default, so turn them on when the boss breathes fire ([#40](https://github.com/eulerror/TankadinForever/issues/40))
 

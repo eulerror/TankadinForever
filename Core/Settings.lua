@@ -8,6 +8,7 @@ ns.defaults = {
     -- The panel
     point = { "CENTER", "CENTER", 260, -40 }, -- its anchor, the screen's anchor, x, y
     locked = false,
+    hidden = false, -- you typed /tkd hide
     scale = 1,
     bgAlpha = 0.75,
     combatOnly = false, -- hide it out of combat

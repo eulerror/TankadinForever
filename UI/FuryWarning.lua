@@ -4,8 +4,12 @@ if ns.dormant then return end
 
 local RAID_WARNING_SOUND = 567397 -- the number of the game's own sound file
 local TEXT_SECONDS = 10
+-- Casting these switches you to your first or second set of talents
+local SPEC_SWITCHES = { [63645] = true, [63644] = true }
+local SWITCH_SECONDS = 1 -- how long after the cast we wait for the new talents
 
 local soundID, text, hideTimer, wasUp
+local switching, switchTimer
 
 -- In a fight, only the game knows when a buff drops. So we ask it once to play
 -- the sound whenever that happens, and it does the rest.
@@ -50,6 +54,8 @@ local function showText()
 end
 
 function ns.checkFury()
+    if switching then return end
+
     -- Other paladins turn Righteous Fury off on purpose, so leave them alone
     local isTank = ns.holyShieldRank() ~= nil
     updateSound(isTank and ns.db.furySound)
@@ -62,4 +68,42 @@ function ns.checkFury()
         showText()
     end
     wasUp = buff ~= false
+end
+
+local function stopWaiting()
+    if switchTimer then switchTimer:Cancel() end
+    switchTimer = nil
+end
+
+-- Switching specs takes Righteous Fury away just before your talents change, and that's
+-- no reason to yell at a healer. So go quiet when the cast starts, and look again a
+-- moment after it's over, whether it worked or not.
+local casts = CreateFrame("Frame")
+casts:SetScript("OnEvent", function(_, event, _, _, spell)
+    if issecretvalue(spell) or not SPEC_SWITCHES[spell] then return end
+    stopWaiting()
+    if event == "UNIT_SPELLCAST_START" then
+        switching = true
+        updateSound(false)
+    else
+        switchTimer = C_Timer.NewTimer(SWITCH_SECONDS, function()
+            switching = false
+            ns.checkFury()
+        end)
+    end
+end)
+
+function ns.startFuryWarning()
+    casts:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
+    casts:RegisterUnitEvent("UNIT_SPELLCAST_STOP", "player")
+end
+
+-- For when you stop being a tank
+function ns.stopFuryWarning()
+    casts:UnregisterAllEvents()
+    stopWaiting()
+    switching = false
+    updateSound(false)
+    hideText()
+    wasUp = nil
 end

@@ -179,6 +179,12 @@ describe("your block with Holy Shield", function()
         assert.is_nil(ns.readBlock())
     end)
 
+    it("stops listening to your casts when it's told to", function()
+        ns.stopFollowingHolyShield()
+        cast(20928)
+        assert.equal(0, redraws)
+    end)
+
     it("redraws the panel when it goes up, and when it's over", function()
         cast(20928)
         assert.equal(1, redraws)

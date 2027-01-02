@@ -46,6 +46,9 @@ local function createFrame()
     function frame:UnregisterEvent(event)
         self.events[event] = nil
     end
+    function frame:UnregisterAllEvents()
+        self.events = {}
+    end
     function frame:SetScript(_, handler)
         self.onEvent = handler
     end
@@ -359,6 +362,11 @@ function wow.type(command)
     _G.print = realPrint
     assert(ok, problem)
     return table.concat(lines)
+end
+
+-- Cuts off the frames there are so far, so a test only hears from its own.
+function wow.forgetFrames()
+    frames = {}
 end
 
 function wow.frameCount()

@@ -45,6 +45,7 @@ local LINES = {
 local panel, opponentText
 local shownLevel -- the one the numbers are for
 local valueTexts = {}
+local ticker -- only runs while the addon is awake
 
 -- Adds a piece of text on one side of a line. The lines count from 0.
 local function addText(line, side, font)
@@ -142,6 +143,8 @@ local function drawOpponent()
 end
 
 local function draw()
+    if not ticker then return end -- somebody asked for it just before we fell asleep
+
     local level = drawOpponent()
     shownLevel = level
 
@@ -184,17 +187,16 @@ end
 
 -- The game doesn't tell us everything in a fight: a buff changes your block a moment
 -- later, and another mob can turn on you. So keep looking.
-local function keepLooking()
-    C_Timer.NewTicker(0.2, function()
-        checkOpponent()
-        for i, line in ipairs(LINES) do
-            drawLive(line, valueTexts[i])
-        end
-    end)
+local function lookAgain()
+    checkOpponent()
+    for i, line in ipairs(LINES) do
+        drawLive(line, valueTexts[i])
+    end
 end
 
 -- Everything that can change a number on the panel
 local function listen(frame)
+    frame:RegisterEvent("PLAYER_ENTERING_WORLD") -- after a loading screen
     frame:RegisterEvent("PLAYER_TARGET_CHANGED")
     frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
     frame:RegisterEvent("COMBAT_RATING_UPDATE")
@@ -214,15 +216,28 @@ local function listen(frame)
     frame:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
 end
 
--- Your stats aren't ready until you're in the world, so the panel waits for
--- that. The event fires again after each loading screen.
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
-events:SetScript("OnEvent", function(self)
-    buildPanel()
+events:SetScript("OnEvent", onEvent)
+
+local function wake()
+    if not panel then buildPanel() end
+    panel:Show()
+    ticker = C_Timer.NewTicker(0.2, lookAgain)
     draw()
-    listen(self)
-    self:SetScript("OnEvent", onEvent)
+    listen(events)
     ns.followHolyShield(redraw)
-    keepLooking()
-end)
+    ns.followCooldown()
+    ns.startFuryWarning()
+end
+
+local function fallAsleep()
+    panel:Hide()
+    ticker:Cancel()
+    ticker = nil
+    events:UnregisterAllEvents()
+    ns.stopFollowingHolyShield()
+    ns.stopFollowingCooldown()
+    ns.stopFuryWarning()
+end
+
+ns.watchSpec(wake, fallAsleep)

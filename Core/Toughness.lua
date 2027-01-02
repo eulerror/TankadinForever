@@ -3,7 +3,9 @@ local _, ns = ...
 if ns.dormant then return end
 
 local CAP = 75 -- armor never stops more than this, in percent
-local FURY_PER_POINT = 4 -- what each point in Improved Righteous Fury takes off, in percent
+-- What each point in Improved Righteous Fury and in Iron Creed takes off, in percent
+local FURY_PER_POINT = 4
+local CREED_PER_POINT = 2
 
 local furyUp = false
 
@@ -21,13 +23,22 @@ function ns.damageReduction(armor, attackerLevel)
     return math.min(CAP, 100 * armor / (armor + armorForHalf(attackerLevel)))
 end
 
--- Returns how much damage Improved Righteous Fury stops, in percent. That's zero while
--- Righteous Fury is down. In a fight we can't see it, so then it's from before the pull.
-function ns.furyReduction()
+-- Returns how much damage a talent stops, in percent. Both of ours only work while
+-- Righteous Fury is up. In a fight we can't see it, so then it's from before the pull.
+local function talentReduction(talent, perPoint)
     local buff = ns.readBuff("fury")
     if buff ~= nil then furyUp = buff and true or false end
     if not furyUp then return 0 end
-    return FURY_PER_POINT * (ns.readTalent(ns.IMPROVED_FURY) or 0)
+    return perPoint * (ns.readTalent(talent) or 0)
+end
+
+function ns.furyReduction()
+    return talentReduction(ns.IMPROVED_FURY, FURY_PER_POINT)
+end
+
+-- Only counts for 6 seconds after each Holy Strike.
+function ns.creedReduction()
+    return talentReduction(ns.IRON_CREED, CREED_PER_POINT)
 end
 
 -- Returns how much physical damage it takes to kill you from full health, with your

@@ -30,6 +30,19 @@ function ns.explainDifference(myLevel, opponentLevel)
     return text:format(opponentLevel, change, "higher", "more")
 end
 
+-- Says how tough you are right after a Holy Strike. You can't count on that for every
+-- hit, so the panel leaves it out. Returns nil if Iron Creed does nothing for you.
+function ns.explainIronCreed(sheet, opponentLevel)
+    local creed = ns.creedReduction()
+    local armor = ns.damageReduction(sheet.armor, opponentLevel)
+    local health = ns.effectiveHealth(sheet.health, armor, ns.furyReduction())
+    if creed == 0 or not health then return nil end
+
+    local text = "Iron Creed brings your effective health to %d for 6 seconds after each "
+        .. "Holy Strike. The panel doesn't count that."
+    return text:format(health / (1 - creed / 100))
+end
+
 -- During a fight, the colors need explaining more than the levels do.
 local function addColors()
     local red, green, blue = unpack(ns.LIVE)
@@ -67,6 +80,12 @@ function ns.showTooltip(panel)
     elseif sheet.level and level then
         -- The last one wraps the text, so the tooltip doesn't get a mile wide
         GameTooltip:AddLine(ns.explainDifference(sheet.level, level), 0.8, 0.8, 0.8, true)
+    end
+
+    local creed = ns.explainIronCreed(sheet, level)
+    if creed then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(creed, 0.8, 0.8, 0.8, true)
     end
     GameTooltip:Show()
 end

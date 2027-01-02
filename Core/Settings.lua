@@ -11,7 +11,7 @@ ns.defaults = {
     hidden = false, -- you typed /tkd hide
     scale = 1,
     bgAlpha = 0.75,
-    combatOnly = false, -- hide it out of combat
+    combatOnly = false, -- hide it out of combat, if it's locked
     anySpec = false, -- show it in Holy and Retribution too
 
     -- Who the numbers are measured against

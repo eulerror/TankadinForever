@@ -149,6 +149,7 @@ local rows = {} -- what's on the screen for each of LINES
 local ticker -- only runs while the addon is awake
 local shownScale -- the size the panel has right now
 local changedInFight = false -- a setting that has to wait for the end of it
+local fighting = false
 
 local function addText(font, color)
     local text = panel:CreateFontString(nil, "ARTWORK", font)
@@ -209,6 +210,17 @@ local function arrange()
     panel:SetSize(WIDTH, PADDING - y)
 end
 
+-- Do your settings want the panel on the screen right now? An unlocked one always shows,
+-- or you couldn't move it.
+function ns.wantsPanel(inFight)
+    if ns.db.hidden then return false end
+    return inFight or not ns.db.combatOnly or not ns.db.locked
+end
+
+local function updateShown()
+    panel:SetShown(ticker ~= nil and ns.wantsPanel(fighting))
+end
+
 -- Makes the panel look like your settings say. Not in a fight either.
 local function applyLook()
     changedInFight = false
@@ -229,7 +241,7 @@ local function applyLook()
     panel:SetPoint(point, UIParent, screenPoint, x, y)
     panel:SetBackdropColor(0.05, 0.05, 0.07, ns.db.bgAlpha)
     arrange()
-    panel:SetShown(ticker ~= nil and not ns.db.hidden)
+    updateShown()
 end
 
 -- Lets you drag the panel, and saves where you drop it.
@@ -365,7 +377,16 @@ end
 local function onEvent(_, event)
     -- You may have just learned Holy Shield
     if event == "SPELLS_CHANGED" and not InCombatLockdown() then arrange() end
-    if event == "PLAYER_REGEN_ENABLED" and changedInFight then applyLook() end
+
+    if event == "PLAYER_REGEN_DISABLED" then
+        -- The fight starts right after this, so it's our last chance to show the panel
+        fighting = true
+        updateShown()
+    elseif event == "PLAYER_REGEN_ENABLED" then
+        fighting = false
+        if changedInFight then applyLook() end
+        updateShown()
+    end
 
     if event == "PLAYER_TARGET_CHANGED" then
         checkOpponent()
@@ -403,6 +424,7 @@ local function listen(frame)
     frame:RegisterUnitEvent("UNIT_LEVEL", "player", "target")
     frame:RegisterUnitEvent("UNIT_FACTION", "target") -- a friendly one turns on you
 
+    frame:RegisterEvent("PLAYER_REGEN_DISABLED") -- a fight starts
     -- The fight is over, so the game shows its numbers again
     frame:RegisterEvent("PLAYER_REGEN_ENABLED")
     frame:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
@@ -414,6 +436,7 @@ events:SetScript("OnEvent", onEvent)
 local function wake()
     if not panel then buildPanel() end
     ticker = C_Timer.NewTicker(0.2, lookAgain)
+    fighting = InCombatLockdown() -- you can log in or reload in the middle of one
     applyLook()
     draw()
     listen(events)

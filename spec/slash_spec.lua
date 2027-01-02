@@ -112,8 +112,10 @@ describe("typing other commands", function()
     it("locks and unlocks the panel", function()
         says("/tkd lock", "is locked")
         assert.is_true(ns.db.locked)
+        assert.equal(1, applied)
         says("/tkd unlock", "is unlocked")
         assert.is_false(ns.db.locked)
+        assert.equal(2, applied)
     end)
 
     it("hides and shows the panel", function()
@@ -138,6 +140,16 @@ describe("typing other commands", function()
         wow.setTalents({ holy = { [1] = 5 } })
         says("/tkd show", "not Protection")
         assert.is_false(ns.db.hidden)
+    end)
+
+    it("explains why the panel doesn't show up outside a fight", function()
+        ns.db.combatOnly, ns.db.locked, ns.db.hidden = true, true, true
+        says("/tkd show", "only in combat")
+        assert.is_false(ns.db.hidden)
+        assert.equal(1, applied)
+
+        wow.setFighting(true)
+        says("/tkd show", "after this fight")
     end)
 
     it("switches between a boss and what you had", function()

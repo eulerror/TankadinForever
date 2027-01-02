@@ -155,6 +155,26 @@ function wow.setArmor(armor)
     end
 end
 
+-- Gives every atlas the same spot in a big picture, and makes an icon readable:
+-- "<name left-right top-bottom>", in pixels.
+function wow.setIcons()
+    _G.C_Texture = {
+        GetAtlasInfo = function(name)
+            return {
+                file = name:match("%a+$"),
+                leftTexCoord = 0.5,
+                rightTexCoord = 0.75,
+                topTexCoord = 0,
+                bottomTexCoord = 0.5,
+            }
+        end,
+    }
+    _G.CreateTextureMarkup = function(file, width, height, _, _, left, right, top, bottom)
+        local edges = { left * width, right * width, top * height, bottom * height }
+        return ("<%s %d-%d %d-%d>"):format(file, unpack(edges))
+    end
+end
+
 -- Your resistances, by the game's number: 2 is fire, then nature, frost, shadow and
 -- arcane. The character sheet shows the third number it gives.
 function wow.setResistances(resistances)

@@ -16,6 +16,7 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 ### Changed
 
 - Thin lines between the sections of the panel, so you find a number faster ([#103](https://github.com/eulerror/TankadinForever/issues/103))
+- The panel looks like the old one again: colors, your target next to the title, and your avoidance, armor and health. The crush cap also says how far you are with Holy Shield ([#105](https://github.com/eulerror/TankadinForever/issues/105))
 
 ## [0.6.0] - 2027-01-02
 

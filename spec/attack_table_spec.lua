@@ -34,21 +34,19 @@ describe("the attack table", function()
 
     it("can still crit you at 439 defense against a boss, but not at 440", function()
         sheet.defense = 439
-        assertChances({ crit = 0.04, missingDefense = 1 }, 63)
+        assertChances({ crit = 0.04, neededDefense = 440 }, 63)
 
         sheet.defense = 440
-        local values = ns.attackTable(sheet, 63)
-        assert.equal(0, values.crit)
-        assert.equal(0, values.missingDefense)
+        assert.equal(0, ns.attackTable(sheet, 63).crit)
     end)
 
     it("crits more the higher the mob is", function()
-        assertChances({ crit = 5, missingDefense = 125 }, 60)
-        assertChances({ crit = 5.6, missingDefense = 140 }, 63)
+        assertChances({ crit = 5, neededDefense = 425 }, 60)
+        assertChances({ crit = 5.6, neededDefense = 440 }, 63)
     end)
 
     it("doesn't go below zero with defense to spare", function()
-        assertChances({ crit = 0, missingDefense = 0 }, 20)
+        assertChances({ crit = 0, neededDefense = 225 }, 20)
     end)
 
     it("needs 102.4% on the character sheet to stop a boss from crushing", function()
@@ -72,6 +70,10 @@ describe("the attack table", function()
         assert.equal(0, ns.attackTable(sheet, 60).crushGap)
     end)
 
+    it("adds up what you avoid, without block", function()
+        assertChances({ avoidance = 4.4 + 9.4 + 11.4 }, 63)
+    end)
+
     it("never goes below zero", function()
         sheet.dodge = 0.3
         assertChances({ dodge = 0 }, 63)
@@ -89,7 +91,7 @@ describe("the attack table", function()
         assert.is_nil(chances.miss)
         assert.is_nil(chances.dodge)
         assert.is_nil(chances.crit)
-        assert.is_nil(chances.missingDefense)
+        assert.is_nil(chances.avoidance)
         assert.equal(12, chances.parry)
     end)
 
@@ -149,6 +151,21 @@ describe("the plan for the crush cap", function()
     it("only has your gear without a shield", function()
         sheet.block, sheet.usualBlock = 0, 0
         assertPlan({ { "Your gear", 74.8 } })
+    end)
+
+    it("knows the gap with Holy Shield against any mob, whether it's up or not", function()
+        assert.near(27.4, ns.crushGapWithHolyShield(sheet, 63), 0.0001)
+        assert.equal(0, ns.crushGapWithHolyShield(sheet, 62))
+
+        sheet.usualBlock = 60
+        assert.equal(0, ns.crushGapWithHolyShield(sheet, 63))
+        sheet.usualBlock = nil
+        assert.is_nil(ns.crushGapWithHolyShield(sheet, 63))
+    end)
+
+    it("doesn't count on Holy Shield without a shield", function()
+        sheet.block, sheet.usualBlock = 0, 0
+        assert.near(74.8, ns.crushGapWithHolyShield(sheet, 63), 0.0001)
     end)
 
     it("doesn't guess if your usual block is unknown", function()

@@ -83,24 +83,51 @@ function ns.readSheet()
 end
 
 -- The game numbers them from 2 to 6, in this order.
-local RESISTANCE_ICONS = {
-    "Spell_Fire_SealOfFire", -- Fire Resistance Aura
-    "Spell_Nature_ProtectionformNature", -- there's no aura for nature
-    "Spell_Frost_WizardMark", -- Frost Resistance Aura
-    "Spell_Shadow_SealOfKings", -- Shadow Resistance Aura
-    "Spell_Nature_StarFall", -- and none for arcane, so this is Arcane Missiles
-}
--- How you put an icon in a text: 14 pixels big, and without the edge of the picture
-local ICON = "|TInterface\\Icons\\%s:14:14:0:0:64:64:5:59:5:59|t"
+local RESISTANCES = { "Fire", "Nature", "Frost", "Shadow", "Arcane" }
+
+-- The icons are the ones on your character panel. They have a wide frame around them, and
+-- that leaves very little of the drawing when it's this small. So cut the frame off.
+local ICON_SIZE = 18
+local ICON_FRAME = 0.21 -- how much of the picture it takes up, on each side
+
+local resistanceIcons = {}
+
+-- Returns what to put in a text to get the icon of a school, like "Fire".
+local function resistanceIcon(school)
+    if resistanceIcons[school] then return resistanceIcons[school] end
+    local info = C_Texture.GetAtlasInfo("UI-Character-Info-Resistance-" .. school)
+    if not info then return school end
+
+    -- The icon is a small part of a big picture. Left, right, top and bottom say where,
+    -- from 0 to 1.
+    local left, right = info.leftTexCoord, info.rightTexCoord
+    local top, bottom = info.topTexCoord, info.bottomTexCoord
+    local cutX, cutY = (right - left) * ICON_FRAME, (bottom - top) * ICON_FRAME
+    -- The text wants whole pixels instead. Any size will do for the big picture, as long as
+    -- it's large enough that rounding doesn't matter.
+    local icon = CreateTextureMarkup(
+        info.file or info.filename,
+        2048,
+        2048,
+        ICON_SIZE,
+        ICON_SIZE,
+        left + cutX,
+        right - cutX,
+        top + cutY,
+        bottom - cutY
+    )
+    resistanceIcons[school] = icon
+    return icon
+end
 
 -- Returns your resistances as a text, each with its icon in front. If the game hides
 -- them, the whole text is hidden too, but you can still put it on the screen.
 function ns.readResistances()
     local parts, values = {}, {}
-    for i, icon in ipairs(RESISTANCE_ICONS) do
+    for i, school in ipairs(RESISTANCES) do
         -- The third number is the one on your character sheet, with gear and buffs
         local _, _, resistance = UnitResistance("player", i + 1)
-        table.insert(parts, ICON:format(icon) .. " %d")
+        table.insert(parts, resistanceIcon(school) .. " %d")
         table.insert(values, resistance)
     end
     local text = table.concat(parts, "   "):format(unpack(values))

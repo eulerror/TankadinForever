@@ -45,6 +45,8 @@ read_globals = {
     "GetTime",
     "InCombatLockdown",
     "MinimalSliderWithSteppersMixin",
+    "PlaySound",
+    "SOUNDKIT",
     "Settings",
     "UIParent",
     "UnitArmor",

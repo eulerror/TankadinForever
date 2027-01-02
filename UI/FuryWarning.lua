@@ -1,4 +1,4 @@
--- Warns you when Righteous Fury drops.
+-- Warns you when Righteous Fury drops, or when you pull without it.
 local _, ns = ...
 if ns.dormant then return end
 
@@ -53,21 +53,31 @@ local function showText()
     hideTimer = C_Timer.NewTimer(TEXT_SECONDS, hideText)
 end
 
+-- Other paladins turn Righteous Fury off on purpose, so leave them alone
+local function isTank()
+    return ns.holyShieldRank() ~= nil
+end
+
 function ns.checkFury()
     if switching then return end
-
-    -- Other paladins turn Righteous Fury off on purpose, so leave them alone
-    local isTank = ns.holyShieldRank() ~= nil
-    updateSound(isTank and ns.db.furySound)
+    updateSound(isTank() and ns.db.furySound)
 
     local buff = ns.readBuff("fury")
     if buff == nil then return end -- hidden, so the text has to wait for the end of the fight
     if buff or not ns.db.furyText then
         hideText()
-    elseif wasUp and isTank then
+    elseif wasUp and isTank() then
         showText()
     end
     wasUp = buff ~= false
+end
+
+-- If it was already down before the fight, nothing drops, so the game won't play its sound.
+-- Call this right at the pull, because a moment later the game hides your buffs.
+function ns.checkFuryAtPull()
+    if not isTank() or ns.readBuff("fury") ~= false then return end
+    if ns.db.furySound then PlaySound(SOUNDKIT.RAID_WARNING, "Master") end
+    if ns.db.furyText then showText() end
 end
 
 local function stopWaiting()
@@ -80,7 +90,14 @@ end
 -- moment after it's over, whether it worked or not.
 local casts = CreateFrame("Frame")
 casts:SetScript("OnEvent", function(_, event, _, _, spell)
-    if issecretvalue(spell) or not SPEC_SWITCHES[spell] then return end
+    if issecretvalue(spell) then return end
+    if event == "UNIT_SPELLCAST_SUCCEEDED" then
+        -- In a fight, this is the only way to know that it's back
+        if spell == ns.RIGHTEOUS_FURY then hideText() end
+        return
+    end
+
+    if not SPEC_SWITCHES[spell] then return end
     stopWaiting()
     if event == "UNIT_SPELLCAST_START" then
         switching = true
@@ -96,6 +113,7 @@ end)
 function ns.startFuryWarning()
     casts:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
     casts:RegisterUnitEvent("UNIT_SPELLCAST_STOP", "player")
+    casts:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 end
 
 -- For when you stop being a tank

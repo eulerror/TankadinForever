@@ -130,12 +130,12 @@ local function buildPage()
     addCheckbox(
         "furySound",
         "Play a sound when it drops",
-        "The raid warning sound. Only once you've learned Holy Shield, so it won't nag healers."
+        "Or when you pull without it. Only if you know Holy Shield, so it won't nag healers."
     )
     addCheckbox(
         "furyText",
         "Show a big text when it drops",
-        "If it drops in a fight, you get the text after it, because the game hides your buffs."
+        "Or when you pull without it. If it drops in a fight, you get the text after that fight."
     )
 
     addHeader("The panel")

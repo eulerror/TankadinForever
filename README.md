@@ -16,7 +16,7 @@ Get it from [CurseForge](https://www.curseforge.com/wow/addons/tankadin-forever)
 - How close you are to pushing crushing blows off the table
 - Your armor, block value and effective health
 - Your Holy damage and hit, for threat
-- A big warning when Righteous Fury drops, before the mage finds out for you
+- A big warning when Righteous Fury drops or you pull without it, before the mage finds out for you
 
 It's all worked out against your target's level, so it's just as handy in the Deadmines as it is in front of Onyxia. That's also why it won't match your character sheet, which assumes you're fighting something your own level. Hover over the panel to see both.
 
@@ -74,7 +74,7 @@ git clone https://github.com/eulerror/TankadinForever.git
 | `Core/Slash.lua` | What you can type in the chat, like `/tkd lock` |
 | `UI/Tooltip.lua` | Shows your character sheet's numbers when you hover over the panel |
 | `UI/Icons.lua` | Draws the icons above the panel |
-| `UI/FuryWarning.lua` | Warns you when Righteous Fury drops |
+| `UI/FuryWarning.lua` | Warns you when Righteous Fury drops, or when you pull without it |
 | `UI/Panel.lua` | Draws the panel, and keeps it up to date |
 | `UI/Options.lua` | The options page |
 | `spec/` | Tests that run outside the game |

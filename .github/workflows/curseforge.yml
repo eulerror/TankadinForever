@@ -1,0 +1,58 @@
+name: CurseForge
+
+# Publishing a release on GitHub uploads it to CurseForge too. A draft doesn't
+# count, so nothing goes out to players before you've looked at it.
+#
+# Starting it by hand only checks that the token still works.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    steps:
+      # Without a token, the packager skips the upload and still turns green
+      - name: Check the token
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "x-api-token: $CF_API_TOKEN" \
+            https://wow.curseforge.com/api/game/wow/versions)
+          if [ "$status" != 200 ]; then
+            echo "::error::CurseForge doesn't accept CF_API_TOKEN (it answered $status)"
+            exit 1
+          fi
+          echo "The token works"
+
+      - name: Check out the code
+        if: github.event_name == 'release'
+        uses: actions/checkout@v7
+
+      # CurseForge only gets what's new in this version. The name starts with a
+      # dot to keep the file out of the download, which has the whole changelog.
+      - name: Write the release notes
+        if: github.event_name == 'release'
+        run: |
+          awk -v title="## [${GITHUB_REF_NAME#v}]" '
+            index($0, title) == 1 { found = 1; next }
+            /^## / || /^\[.*\]: / { found = 0 }
+            found
+          ' CHANGELOG.md > .release-notes.md
+          if ! grep -q '[^[:space:]]' .release-notes.md; then
+            echo "::error::CHANGELOG.md has nothing about $GITHUB_REF_NAME"
+            exit 1
+          fi
+          cat .release-notes.md
+          sed -i 's/filename: CHANGELOG.md/filename: .release-notes.md/' .pkgmeta
+
+      # The project's number on CurseForge is in the .toc
+      - name: Upload it
+        if: github.event_name == 'release'
+        uses: BigWigsMods/packager@v2.7.0
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}

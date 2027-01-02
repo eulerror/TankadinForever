@@ -147,6 +147,8 @@ local panel, opponentText
 local shownLevel -- the one the numbers are for
 local rows = {} -- what's on the screen for each of LINES
 local ticker -- only runs while the addon is awake
+local shownScale -- the size the panel has right now
+local changedInFight = false -- a setting that has to wait for the end of it
 
 local function addText(font, color)
     local text = panel:CreateFontString(nil, "ARTWORK", font)
@@ -207,6 +209,28 @@ local function arrange()
     panel:SetSize(WIDTH, PADDING - y)
 end
 
+-- Makes the panel look like your settings say. Not in a fight either.
+local function applyLook()
+    changedInFight = false
+
+    -- The game measures the distance to the edge of your screen in the panel's own size. So
+    -- without this, the panel would wander off when you make it bigger.
+    local scale = ns.db.scale
+    if shownScale and shownScale ~= scale then
+        local point, screenPoint, x, y = unpack(ns.db.point)
+        local change = shownScale / scale
+        ns.db.point = { point, screenPoint, x * change, y * change }
+    end
+    shownScale = scale
+
+    local point, screenPoint, x, y = unpack(ns.db.point)
+    panel:SetScale(scale)
+    panel:ClearAllPoints()
+    panel:SetPoint(point, UIParent, screenPoint, x, y)
+    panel:SetBackdropColor(0.05, 0.05, 0.07, ns.db.bgAlpha)
+    arrange()
+end
+
 -- Lets you drag the panel, and saves where you drop it.
 local function makeMovable()
     panel:SetMovable(true)
@@ -227,12 +251,12 @@ end
 
 local function buildPanel()
     panel = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-    panel:SetScale(ns.db.scale)
-    local point, screenPoint, x, y = unpack(ns.db.point)
-    panel:SetPoint(point, UIParent, screenPoint, x, y)
     makeMovable()
     panel:SetScript("OnEnter", ns.showTooltip)
     panel:SetScript("OnLeave", GameTooltip_Hide)
+    panel:SetScript("OnMouseUp", function(_, button)
+        if button == "RightButton" then ns.openOptions() end
+    end)
 
     panel:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8x8",
@@ -240,7 +264,6 @@ local function buildPanel()
         edgeSize = 12,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-    panel:SetBackdropColor(0.05, 0.05, 0.07, ns.db.bgAlpha)
     panel:SetBackdropBorderColor(0.8, 0.65, 0.25)
 
     local title = addText("GameFontNormal", PINK)
@@ -257,7 +280,6 @@ local function buildPanel()
     for _, line in ipairs(LINES) do
         addRow(line)
     end
-    arrange()
 
     ns.buildIcons(panel)
 end
@@ -342,6 +364,7 @@ end
 local function onEvent(_, event)
     -- You may have just learned Holy Shield
     if event == "SPELLS_CHANGED" and not InCombatLockdown() then arrange() end
+    if event == "PLAYER_REGEN_ENABLED" and changedInFight then applyLook() end
 
     if event == "PLAYER_TARGET_CHANGED" then
         checkOpponent()
@@ -388,11 +411,8 @@ local events = CreateFrame("Frame")
 events:SetScript("OnEvent", onEvent)
 
 local function wake()
-    if panel then
-        arrange()
-    else
-        buildPanel()
-    end
+    if not panel then buildPanel() end
+    applyLook()
     panel:Show()
     ticker = C_Timer.NewTicker(0.2, lookAgain)
     draw()
@@ -412,4 +432,22 @@ local function fallAsleep()
     ns.stopFuryWarning()
 end
 
-ns.watchSpec(wake, fallAsleep)
+local checkSpec = ns.watchSpec(wake, fallAsleep)
+
+-- Call this after changing a setting, so you see it right away.
+function ns.applySettings()
+    checkSpec()
+    redraw()
+    if not panel then return end -- you've been Holy since you logged in
+    if InCombatLockdown() then
+        changedInFight = true
+    else
+        applyLook()
+    end
+end
+
+-- Puts the panel back where it was when you first logged in.
+function ns.resetPosition()
+    ns.db.point = { unpack(ns.defaults.point) }
+    ns.applySettings()
+end

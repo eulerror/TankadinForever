@@ -16,7 +16,8 @@ function ns.shouldSleep()
 end
 
 -- Calls wake when you're a tank and fallAsleep when you stop being one, and then again
--- each time that changes. It starts out asleep.
+-- each time that changes. It starts out asleep. Returns a function that looks again, for
+-- when you change the setting.
 function ns.watchSpec(wake, fallAsleep)
     local awake = false
     local started = false
@@ -52,4 +53,5 @@ function ns.watchSpec(wake, fallAsleep)
             checkSoon()
         end
     end)
+    return checkSoon
 end

@@ -114,6 +114,72 @@ function wow.loadAddon(class)
     return ns
 end
 
+-- The game's options window, which only remembers what's on the page. Logs you in, opens the
+-- page and returns its controls by their label: read() and write(value) are what the player
+-- sees and does, and default is what the game goes back to if they reset everything.
+function wow.openOptionsPage()
+    local controls = {}
+    local category = { opened = 0 }
+    function category.GetID()
+        return 7
+    end
+
+    _G.CreateFrame = function(_, _, _, template)
+        assert(template == "SettingsListTemplate")
+        category.page = {
+            Hide = ignore,
+            Header = { Title = { SetText = ignore }, DefaultsButton = createText() },
+            Display = function(_, rows)
+                for _, row in ipairs(rows) do
+                    if row.label then controls[row.label] = row end
+                end
+            end,
+        }
+        return category.page
+    end
+    _G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 } }
+    _G.CreateSettingsListSectionHeaderInitializer = function()
+        return {}
+    end
+    _G.CreateSettingsButtonInitializer = function(label, _, click)
+        return { label = label, click = click }
+    end
+    local function keep(control, options)
+        control.format = options and options.format
+        return control
+    end
+    _G.Settings = {
+        RegisterCanvasLayoutCategory = function()
+            return category
+        end,
+        RegisterProxySetting = function(_, _, kind, label, default, read, write)
+            assert(kind == type(default))
+            return { label = label, default = default, read = read, write = write }
+        end,
+        CreateSliderOptions = function()
+            return {
+                SetLabelFormatter = function(self, _, format)
+                    self.format = format
+                end,
+            }
+        end,
+        CreateCheckboxInitializer = keep,
+        CreateSliderInitializer = keep,
+        CreateDropdownInitializer = function(control)
+            return control
+        end,
+        RegisterAddOnCategory = ignore,
+        OpenToCategory = function(id)
+            assert(id == category.GetID())
+            category.opened = category.opened + 1
+        end,
+    }
+    wow.fire("PLAYER_LOGIN")
+    _G.CreateFrame = createFrame
+    category.page:OnRefresh()
+    return controls, category
+end
+
 -- What the game says about your defense: the entry in the skill list, and the
 -- bonus on top. Either can be hidden, and the entry can be missing.
 function wow.setDefense(skill, bonus)

@@ -62,7 +62,7 @@ function ns.checkFury()
 
     local buff = ns.readBuff("fury")
     if buff == nil then return end -- hidden, so the text has to wait for the end of the fight
-    if buff then
+    if buff or not ns.db.furyText then
         hideText()
     elseif wasUp and isTank then
         showText()

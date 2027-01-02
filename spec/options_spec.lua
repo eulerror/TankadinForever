@@ -21,7 +21,7 @@ describe("the options page", function()
                 count = count + 1
             end
         end
-        assert.equal(11, count)
+        assert.equal(12, count)
     end)
 
     it("doesn't have the button that resets the whole game", function()
@@ -35,6 +35,7 @@ describe("the options page", function()
             ["Holy damage and hit"] = "showThreat",
             ["Resistances"] = "showResist",
             ["Play a sound when it drops"] = "furySound",
+            ["Show a big text when it drops"] = "furyText",
             ["Show it in every spec"] = "anySpec",
             ["Lock its position"] = "locked",
         }

@@ -4,6 +4,7 @@ local _, ns = ...
 if ns.dormant then return end
 
 ns.IMPROVED_FURY = 20468
+ns.IRON_CREED = 1311034
 
 -- The trees by their skill number, which is the same in every language
 local TREES = { [594] = "holy", [267] = "protection", [184] = "retribution" }

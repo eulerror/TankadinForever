@@ -107,3 +107,31 @@ describe("Improved Righteous Fury", function()
         assert.equal(0, ns.furyReduction())
     end)
 end)
+
+describe("Iron Creed", function()
+    local ns
+    local FURY = { [25780] = { spellId = 25780 } }
+
+    before_each(function()
+        ns = wow.loadAddon("PALADIN")
+        wow.setBuffs(FURY)
+    end)
+
+    it("stops 2% for each point", function()
+        wow.setTalents({ protection = { [1311034] = 3 } })
+        assert.equal(6, ns.creedReduction())
+        assert.equal(0, ns.furyReduction())
+
+        wow.setTalents({ protection = { [1311034] = 1 } })
+        assert.equal(2, ns.creedReduction())
+    end)
+
+    it("stops nothing without the talent, or without Righteous Fury", function()
+        wow.setTalents({ protection = { [20468] = 3 } })
+        assert.equal(0, ns.creedReduction())
+
+        wow.setTalents({ protection = { [1311034] = 3 } })
+        wow.setBuffs({})
+        assert.equal(0, ns.creedReduction())
+    end)
+end)

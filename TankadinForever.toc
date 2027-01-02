@@ -17,6 +17,7 @@ Core\HolyShield.lua
 Core\Opponent.lua
 Core\AttackTable.lua
 Core\Toughness.lua
+Core\Threat.lua
 Core\Slash.lua
 UI\Tooltip.lua
 UI\Icons.lua

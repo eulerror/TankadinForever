@@ -2,7 +2,8 @@
 local _, ns = ...
 if ns.dormant then return end
 
-local BLOCK, SECONDS = 30, 10 -- how much block it adds, and for how long
+ns.HOLY_SHIELD_BLOCK = 30 -- how much block it adds, in percent
+local SECONDS = 10 -- and for how long
 -- The game changes the buff first, and your block up to 0.2 seconds later. For
 -- this long after a change we don't trust the block it gives us.
 local SETTLE = 1
@@ -67,13 +68,19 @@ function ns.readBlock()
             if shield == false then
                 usualBlock = block
             elseif shield and not usualBlock then
-                usualBlock = block - BLOCK -- you logged in with it up
+                usualBlock = block - ns.HOLY_SHIELD_BLOCK -- you logged in with it up
             end
         end
         return block
     end
 
     if shield == nil then shield = GetTime() < endsAt end -- hidden, so go by your last cast
-    if usualBlock and shield then return usualBlock + BLOCK end
+    if usualBlock and shield then return usualBlock + ns.HOLY_SHIELD_BLOCK end
+    return usualBlock
+end
+
+-- Returns your block chance without Holy Shield or Redoubt, even while they're up. It's
+-- nil until the game has shown us your block without Redoubt.
+function ns.usualBlock()
     return usualBlock
 end

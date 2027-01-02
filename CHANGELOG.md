@@ -12,6 +12,7 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 - The addon goes to sleep in Holy and Retribution, and wakes up when you switch back to Protection ([#37](https://github.com/eulerror/TankadinForever/issues/37))
 - Hover over the panel to see how tough you are right after a Holy Strike, if you have Iron Creed ([#97](https://github.com/eulerror/TankadinForever/issues/97))
+- Hover over the panel to see if your gear can reach the crush cap against a boss: on its own, with Holy Shield, and when Redoubt procs ([#85](https://github.com/eulerror/TankadinForever/issues/85))
 
 ### Changed
 

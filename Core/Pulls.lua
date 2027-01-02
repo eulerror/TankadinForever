@@ -30,6 +30,7 @@ function ns.savePull()
         dodge = sheet.dodge,
         parry = sheet.parry,
         block = sheet.usualBlock, -- the log says when Holy Shield and Redoubt were up
+        redoubt = ns.redoubtBlock(), -- how much block a proc adds
         blockValue = sheet.blockValue,
         armor = sheet.armor,
         health = sheet.health,

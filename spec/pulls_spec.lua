@@ -14,6 +14,7 @@ describe("saving your stats at the pull", function()
         wow.setArmor(6000)
         wow.setHealth(5200)
         wow.setBuffs({})
+        wow.setTalents({ protection = { [20127] = 5, [20468] = 3 } })
     end)
 
     it("saves what your character sheet says, and when", function()
@@ -28,6 +29,7 @@ describe("saving your stats at the pull", function()
                 dodge = 12.5,
                 parry = 10,
                 block = 15,
+                redoubt = 30,
                 blockValue = 120,
                 armor = 6000,
                 health = 5200,

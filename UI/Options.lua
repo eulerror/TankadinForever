@@ -145,6 +145,11 @@ local function buildPage()
         "Normally it goes away when you switch to Holy or Retribution."
     )
     addCheckbox("locked", "Lock its position", "So you can't drag it away by accident.")
+    addCheckbox(
+        "combatOnly",
+        "Only in combat, if it's locked",
+        "While it's unlocked, the panel always shows, so you can still move it."
+    )
     addSlider("scale", "Size", "How big the panel is, icons included.", {
         from = 60,
         to = 160,

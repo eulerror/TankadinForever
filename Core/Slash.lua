@@ -52,6 +52,9 @@ local function show()
     ns.db.hidden = false
     if ns.shouldSleep() then
         ns.say("you're not Protection, so the panel stays away. Type /tkd to change that.")
+    elseif not ns.wantsPanel(InCombatLockdown()) then
+        ns.applySettings()
+        ns.say("the panel is back, but only in combat. Type /tkd to change that.")
     else
         changePanel("the panel is back.")
     end
@@ -69,11 +72,13 @@ end
 
 local function lock()
     ns.db.locked = true
+    ns.applySettings()
     ns.say("the panel is locked.")
 end
 
 local function unlock()
     ns.db.locked = false
+    ns.applySettings()
     ns.say("the panel is unlocked. Drag it where you like.")
 end
 

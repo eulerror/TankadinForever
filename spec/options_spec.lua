@@ -21,7 +21,7 @@ describe("the options page", function()
                 count = count + 1
             end
         end
-        assert.equal(12, count)
+        assert.equal(13, count)
     end)
 
     it("doesn't have the button that resets the whole game", function()
@@ -38,6 +38,7 @@ describe("the options page", function()
             ["Show a big text when it drops"] = "furyText",
             ["Show it in every spec"] = "anySpec",
             ["Lock its position"] = "locked",
+            ["Only in combat, if it's locked"] = "combatOnly",
         }
         for label, key in pairs(checkboxes) do
             local before, count = ns.db[key], applied

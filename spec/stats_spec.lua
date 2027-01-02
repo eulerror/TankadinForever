@@ -199,3 +199,18 @@ describe("reading the character sheet", function()
         assert.same({ level = 60 }, ns.readSheet())
     end)
 end)
+
+describe("reading your resistances", function()
+    it("puts all five in one text", function()
+        local ns = wow.loadAddon("PALADIN")
+        wow.setResistances({ [2] = 20, [4] = 115, [6] = 5 })
+        -- Leave out everything about the icons but their names
+        local text = ns.readResistances():gsub("|TInterface\\Icons\\Spell_(%w+_%w+):.-|t", "%1")
+        assert.equal(
+            "Fire_SealOfFire 20   Nature_ProtectionformNature 0   Frost_WizardMark 115   "
+                .. "Shadow_SealOfKings 0   Nature_StarFall 5",
+            text
+        )
+        assert.is_false(ns.isFrozen({ "resistances" }))
+    end)
+end)

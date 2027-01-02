@@ -70,6 +70,7 @@ git clone https://github.com/eulerror/TankadinForever.git
 | `Core/AttackTable.lua` | Works out miss, dodge, parry, block, crit and the crush cap against that level |
 | `Core/Toughness.lua` | Works out how much damage your armor stops, and your effective health |
 | `Core/Threat.lua` | Reads your Holy damage and hit, and knows the hit caps |
+| `Core/Pulls.lua` | Saves your stats at the start of each fight, to check the numbers against a combat log later |
 | `Core/Slash.lua` | What you can type in the chat, like `/tkd lock` |
 | `UI/Tooltip.lua` | Shows your character sheet's numbers when you hover over the panel |
 | `UI/Icons.lua` | Draws the icons above the panel |

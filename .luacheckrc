@@ -53,6 +53,7 @@ read_globals = {
     "UnitClassification",
     "UnitDefenseSkill",
     "UnitExists",
+    "UnitGUID",
     "UnitHealthMax",
     "UnitIsDead",
     "UnitLevel",
@@ -60,6 +61,7 @@ read_globals = {
     "UnitResistance",
     "UnitThreatSituation",
     "issecretvalue",
+    "time",
     SlashCmdList = { fields = { TANKADIN = { read_only = false } } },
 }
 

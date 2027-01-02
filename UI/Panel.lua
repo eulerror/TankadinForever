@@ -382,6 +382,7 @@ local function onEvent(_, event)
         -- The fight starts right after this, so it's our last chance to show the panel
         fighting = true
         updateShown()
+        ns.savePull()
     elseif event == "PLAYER_REGEN_ENABLED" then
         fighting = false
         if changedInFight then applyLook() end

@@ -6,6 +6,8 @@ local frames
 local myLevel, units, inFight
 local sounds, texts, timers, clock
 
+wow.CLOCK_START = 1000000 -- what time() says when the addon loads
+
 -- What the game hands over when it hides something. Doing maths on it, comparing
 -- it, joining it to text or looking inside it is an error, like in the game.
 local hidden = {}
@@ -67,6 +69,12 @@ function wow.loadAddon(class)
     sounds, texts, timers, clock = {}, {}, {}, 0
     _G.GetTime = function()
         return clock
+    end
+    _G.time = function()
+        return wow.CLOCK_START + clock
+    end
+    _G.UnitGUID = function(unit)
+        return unit == "player" and "Player-1-00000001" or nil
     end
     units, inFight = {}, false
     _G.InCombatLockdown = function()

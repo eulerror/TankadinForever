@@ -27,6 +27,7 @@ ns.defaults = {
 
     -- The warning when Righteous Fury drops
     furySound = true,
+    furyText = true, -- the big one in the middle of your screen
     furyRepeat = false, -- keep playing it until Fury is back
     furyRepeatEvery = 3, -- seconds
 }

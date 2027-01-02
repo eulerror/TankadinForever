@@ -109,6 +109,27 @@ describe("the Righteous Fury warning", function()
         assertWarned()
     end)
 
+    it("still plays the sound when you turn the text off", function()
+        ns.db.furyText = false
+        setFury(up)
+        setFury(down)
+        assertQuiet()
+        assert.same({ 25780 }, wow.auraSounds())
+    end)
+
+    it("takes the text away when you turn it off", function()
+        setFury(up)
+        setFury(down)
+        ns.db.furyText = false
+        ns.checkFury()
+        assertQuiet()
+
+        -- Turning it on again is no reason to warn you about an old drop
+        ns.db.furyText = true
+        ns.checkFury()
+        assertQuiet()
+    end)
+
     it("goes quiet when you stop being a tank", function()
         setFury(up)
         setFury(down)

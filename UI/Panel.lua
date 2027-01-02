@@ -229,6 +229,7 @@ local function applyLook()
     panel:SetPoint(point, UIParent, screenPoint, x, y)
     panel:SetBackdropColor(0.05, 0.05, 0.07, ns.db.bgAlpha)
     arrange()
+    panel:SetShown(ticker ~= nil and not ns.db.hidden)
 end
 
 -- Lets you drag the panel, and saves where you drop it.
@@ -412,9 +413,8 @@ events:SetScript("OnEvent", onEvent)
 
 local function wake()
     if not panel then buildPanel() end
-    applyLook()
-    panel:Show()
     ticker = C_Timer.NewTicker(0.2, lookAgain)
+    applyLook()
     draw()
     listen(events)
     ns.followHolyShield(redraw)

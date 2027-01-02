@@ -41,6 +41,17 @@ Want the newest changes before they're released? Clone it into that folder inste
 git clone https://github.com/eulerror/TankadinForever.git
 ```
 
+## Things to type
+
+| Command | What it does |
+| --- | --- |
+| `/tkd` | Opens the options |
+| `/tkd lock` and `/tkd unlock` | Keeps the panel where it is, or lets you drag it again |
+| `/tkd hide` and `/tkd show` | Hides the panel, or brings it back. You still hear about Righteous Fury |
+| `/tkd boss` | Always measures against a boss. Type it again to stop |
+| `/tkd reset` | Puts the panel back where it started |
+| `/tkd debug` | What to send me if a number looks wrong |
+
 ## Poking around in the code
 
 | File | What it does |
@@ -57,7 +68,7 @@ git clone https://github.com/eulerror/TankadinForever.git
 | `Core/AttackTable.lua` | Works out miss, dodge, parry, block, crit and the crush cap against that level |
 | `Core/Toughness.lua` | Works out how much damage your armor stops, and your effective health |
 | `Core/Threat.lua` | Reads your Holy damage and hit, and knows the hit caps |
-| `Core/Slash.lua` | What you can type in the chat, like `/tkd debug` |
+| `Core/Slash.lua` | What you can type in the chat, like `/tkd lock` |
 | `UI/Tooltip.lua` | Shows your character sheet's numbers when you hover over the panel |
 | `UI/Icons.lua` | Draws the icons above the panel |
 | `UI/FuryWarning.lua` | Warns you when Righteous Fury drops |

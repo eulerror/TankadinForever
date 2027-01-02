@@ -7,6 +7,8 @@ Can the boss crit me? Can it crush me? How many hits do I have before the healer
 
 Tankadin Forever is a little panel for protection paladins on World of Warcraft: Forever that tells you before you pull. If you remember the old Tankadin WeakAura from Burning Crusade, that's where the idea comes from.
 
+![The Tankadin panel against Onyxia: before the pull, in a fight, and with Righteous Fury down](docs/images/overview.png)
+
 ## I just want to tank
 
 Get it from [CurseForge](https://www.curseforge.com/wow/addons/tankadin-forever). It shows you:
@@ -18,15 +20,27 @@ Get it from [CurseForge](https://www.curseforge.com/wow/addons/tankadin-forever)
 - Your Holy damage and hit, for threat
 - A big warning when Righteous Fury drops or you pull without it, before the mage finds out for you
 
-It's all worked out against your target's level, so it's just as handy in the Deadmines as it is in front of Onyxia. That's also why it won't match your character sheet, which assumes you're fighting something your own level. Hover over the panel to see both.
+It only wakes up on paladins, and only in Protection. Your other characters won't even know it's there, and it won't yell about Righteous Fury while you're healing.
+
+## What am I looking at?
+
+**Who you're up against.** Everything is worked out against your target's level, so it's just as handy in the Deadmines as it is in front of Onyxia. Without a target, it's the strongest mob that's hitting you. If nothing is, it's one three levels above you, like a boss.
+
+**The icons.** The left one turns red when Righteous Fury is down. The right one shows how long Holy Shield has left, and how many blocks.
+
+**The colors in a fight.** The game hides most of your stats from addons once you pull. Blue numbers are live anyway, and grey ones are from before the pull.
+
+**Why it doesn't match your character sheet.** The sheet assumes you're fighting something your own level. Hover over the panel to see both, and if your gear can reach the crush cap against a boss:
+
+![The panel with its tooltip, which has the numbers from your character sheet and a plan for the crush cap](docs/images/tooltip.png)
 
 Curious where the numbers come from? They're all on [one page](docs/combat-rules.md), sources included.
 
-## So what's in here?
+The tank in the pictures is made up, gear and all. The pictures are drawn from what the addon shows, with the game's own art.
 
-The same addon, rebuilt from scratch, one piece at a time. **The panel is back, but it's still leveling.** So far it shows your miss, dodge, parry and block, how often you get crit, how far you are from the crush cap, how much of a beating you can take, and your Holy damage and hit for threat, against your target. Without one, it's against the strongest mob that's hitting you, or one three levels above you if nothing is. An icon above the panel turns red when Righteous Fury is down, and you'll hear it when it drops. Next to it, you can see how long Holy Shield has left. In a fight, the game hides most of your stats from addons: blue numbers are live anyway, and grey ones are from before the pull. Stick with CurseForge until 1.0, and see the [milestones](https://github.com/eulerror/TankadinForever/milestones) for what's coming.
+## Is this the one on CurseForge?
 
-It only wakes up on paladins, and only in Protection. Your other characters won't even know it's there, and it won't yell about Righteous Fury while you're healing.
+Not yet. This is the same addon, rebuilt from scratch, and it takes over at 1.0. Nearly everything from the old one is back, and a lot of it works better. Your settings come along too. See the [milestones](https://github.com/eulerror/TankadinForever/milestones) for what's left.
 
 ## Trying it anyway
 
@@ -54,6 +68,10 @@ git clone https://github.com/eulerror/TankadinForever.git
 | `/tkd reset` | Puts the panel back where it started |
 | `/tkd debug` | What to send me if a number looks wrong |
 
+The rest is on the options page, like the size of the panel, your resistances, and the sound and the text of the warning:
+
+<img src="docs/images/options.png" alt="The options page" width="480">
+
 ## Poking around in the code
 
 | File | What it does |
@@ -61,6 +79,7 @@ git clone https://github.com/eulerror/TankadinForever.git
 | `TankadinForever.toc` | Tells WoW which files to load, and in what order |
 | `Core/Init.lua` | Runs first, and goes back to sleep if you're not a paladin |
 | `Core/Settings.lua` | The default settings, and loading the ones you saved |
+| `Core/OncePerFrame.lua` | Makes sure a pile of changes at once only redraws the panel once |
 | `Core/Stats.lua` | Reads your stats, and remembers them when the game hides them in a fight |
 | `Core/Buffs.lua` | Finds out if Righteous Fury, Holy Shield and Redoubt are up |
 | `Core/Talents.lua` | Reads your talents, and how many points you have in each tree |

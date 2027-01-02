@@ -2,24 +2,52 @@
 local _, ns = ...
 if ns.dormant then return end
 
-local WIDTH, LINE_HEIGHT, PADDING = 190, 14, 8
+local WIDTH, LINE_HEIGHT, PADDING = 214, 14, 8
+local SECTION_GAP, INDENT = 7, 10
+local ICON_LINE_HEIGHT = 20 -- the icons are bigger than the text
+
+local GOLD, WHITE, GREY = { 1, 0.82, 0 }, { 1, 1, 1 }, { 0.6, 0.6, 0.6 }
+local GREEN, RED, YELLOW = { 0.3, 1, 0.3 }, { 1, 0.3, 0.3 }, { 1, 0.85, 0.2 }
+local PINK = { 0.96, 0.55, 0.73 } -- the paladin one
 
 local PERCENT, NUMBER = "%.2f%%", "%d"
+local PERCENT_OF, NUMBER_OF = "%.2f%% / %g%%", "%d / %d"
 local ROUNDING = 0.005 -- a 7.996% says 8.00%, so it should count as 8
 
 local DEFENSE = { "defense", "defenseBonus" }
+local AVOIDANCE = { "defense", "defenseBonus", "dodge", "parry" }
 local CRUSH = { "defense", "defenseBonus", "dodge", "parry", "block" }
 
--- With zeroIsGood, a line is green at zero and red above it. While the game hides
--- your stats, a line with live keeps showing what that function returns, and the
--- others turn grey if they're worked out from a hidden one. With cap, a line also says
--- how much you need. With setting, it's only there if that setting is on. Without a
--- label, the value gets the whole line. With newSection, there's a thin line above it.
+local function readArmor()
+    local _, armor = UnitArmor("player")
+    return armor
+end
+
+-- What's on the panel, from top to bottom. What the less obvious words mean:
+--   second       the number after the slash
+--   goal         the line turns green when the first number reaches the second
+--   zeroIsGood   it's green at zero, and red above it
+--   live         in a fight, show what this function returns, even if it's hidden
+--   from         in a fight, turn grey if the game hides any of these
+--   newSection   draw a thin line above it
+--   sub          it belongs to the line above, so it's grey and a bit to the right
+--   setting      only show it if this setting is on
+--   needs        only show it if this function returns something
+-- Without a label, the value goes in the middle, with room for icons.
 local LINES = {
-    { label = "Miss", key = "miss", format = PERCENT, from = DEFENSE },
-    { label = "Dodge", key = "dodge", format = PERCENT, live = GetDodgeChance },
-    { label = "Parry", key = "parry", format = PERCENT, live = GetParryChance },
-    { label = "Block", key = "block", format = PERCENT, live = GetBlockChance },
+    {
+        label = "Miss",
+        key = "miss",
+        format = PERCENT,
+        color = GREEN,
+        from = DEFENSE,
+        newSection = true,
+    },
+    { label = "Dodge", key = "dodge", format = PERCENT, color = GREEN, live = GetDodgeChance },
+    { label = "Parry", key = "parry", format = PERCENT, color = GREEN, live = GetParryChance },
+    { label = "Block", key = "block", format = PERCENT, color = GREEN, live = GetBlockChance },
+    { label = "Avoidance", key = "avoidance", format = PERCENT, color = GREEN, from = AVOIDANCE },
+
     {
         label = "Crit taken",
         key = "crit",
@@ -29,11 +57,13 @@ local LINES = {
         newSection = true,
     },
     {
-        label = "Defense missing",
-        key = "missingDefense",
-        format = NUMBER,
+        label = "Defense",
+        key = "defense",
+        second = "neededDefense",
+        goal = true,
+        format = NUMBER_OF,
         from = DEFENSE,
-        zeroIsGood = true,
+        sub = true,
     },
     {
         label = "Short of crush cap",
@@ -43,23 +73,44 @@ local LINES = {
         zeroIsGood = true,
     },
     {
+        label = "With Holy Shield",
+        key = "crushGapWithHolyShield",
+        format = PERCENT,
+        from = CRUSH,
+        zeroIsGood = true,
+        sub = true,
+        needs = ns.holyShieldRank,
+    },
+
+    {
+        label = "Block value",
+        key = "blockValue",
+        format = NUMBER,
+        live = GetShieldBlock,
+        newSection = true,
+    },
+    { label = "Armor", key = "armor", format = NUMBER, live = readArmor },
+    {
         label = "Damage reduction",
         key = "damageReduction",
         format = PERCENT,
+        color = YELLOW,
         from = { "armor" },
-        newSection = true,
     },
     {
-        label = "Effective health",
+        label = "EHP / HP",
         key = "effectiveHealth",
-        format = NUMBER,
+        second = "health",
+        format = NUMBER_OF,
+        color = YELLOW,
         from = { "armor", "health" },
     },
-    { label = "Block value", key = "blockValue", format = NUMBER, live = GetShieldBlock },
+
     {
         label = "Holy damage",
         key = "holyDamage",
         format = NUMBER,
+        color = PINK,
         live = ns.holyDamage,
         setting = "showThreat",
         newSection = true,
@@ -67,19 +118,22 @@ local LINES = {
     {
         label = "Hit",
         key = "hit",
-        cap = "hitCap",
-        format = PERCENT,
+        second = "hitCap",
+        goal = true,
+        format = PERCENT_OF,
         from = { "hit", "hitRating" },
         setting = "showThreat",
     },
     {
         label = "Spell hit",
         key = "spellHit",
-        cap = "spellHitCap",
-        format = PERCENT,
+        second = "spellHitCap",
+        goal = true,
+        format = PERCENT_OF,
         from = { "spellHit", "spellHitRating" },
         setting = "showThreat",
     },
+
     {
         key = "resistances",
         format = "%s",
@@ -91,27 +145,66 @@ local LINES = {
 
 local panel, opponentText
 local shownLevel -- the one the numbers are for
-local shownLines = {} -- the ones your settings ask for
-local valueTexts = {}
+local rows = {} -- what's on the screen for each of LINES
 local ticker -- only runs while the addon is awake
 
--- Adds a piece of text on one side of a line. The lines count from 0.
-local function addText(line, side, font)
+local function addText(font, color)
     local text = panel:CreateFontString(nil, "ARTWORK", font)
-    local x = side == "LEFT" and PADDING or -PADDING
-    text:SetPoint("TOP" .. side, x, -PADDING - line * LINE_HEIGHT)
+    text:SetTextColor(unpack(color))
     return text
 end
 
--- Draws a thin line across the panel, in the gap above a new section.
-local function addDivider(line)
+local function addDivider()
     local divider = panel:CreateTexture(nil, "ARTWORK")
     divider:SetColorTexture(0.8, 0.65, 0.25, 0.4) -- the gold of the border, but fainter
     divider:SetHeight(1)
-    -- Two pixels down is halfway between the texts, because there's some air below each
-    local y = -PADDING - line * LINE_HEIGHT - 2
-    divider:SetPoint("TOPLEFT", PADDING, y)
-    divider:SetPoint("TOPRIGHT", -PADDING, y)
+    return divider
+end
+
+local function addRow(line)
+    local row = { line = line }
+    if line.label then
+        row.label = addText("GameFontNormalSmall", line.sub and GREY or GOLD)
+        row.label:SetText(line.label)
+    end
+    row.value = addText("GameFontHighlightSmall", WHITE)
+    if line.newSection then row.divider = addDivider() end
+    table.insert(rows, row)
+end
+
+local function isWanted(line)
+    if line.setting and not ns.db[line.setting] then return false end
+    return not line.needs or line.needs() ~= nil
+end
+
+-- Puts every line you want to see in its place, and makes the panel fit. Don't call it
+-- in a fight, because then the game may not let us change the size.
+local function arrange()
+    local y = -PADDING - LINE_HEIGHT -- below the title
+    for _, row in ipairs(rows) do
+        row.shown = isWanted(row.line)
+        row.value:SetShown(row.shown)
+        if row.label then row.label:SetShown(row.shown) end
+        if row.divider then row.divider:SetShown(row.shown) end
+
+        if row.shown then
+            if row.divider then
+                -- Two pixels down is halfway between the texts, as there's air below each
+                row.divider:SetPoint("TOPLEFT", PADDING, y - 2)
+                row.divider:SetPoint("TOPRIGHT", -PADDING, y - 2)
+                y = y - SECTION_GAP
+            end
+            if row.label then
+                row.label:SetPoint("TOPLEFT", PADDING + (row.line.sub and INDENT or 0), y)
+                row.value:SetPoint("TOPRIGHT", -PADDING, y)
+                y = y - LINE_HEIGHT
+            else
+                row.value:SetPoint("CENTER", panel, "TOP", 0, y - ICON_LINE_HEIGHT / 2)
+                y = y - ICON_LINE_HEIGHT
+            end
+        end
+    end
+    panel:SetSize(WIDTH, PADDING - y)
 end
 
 -- Lets you drag the panel, and saves where you drop it.
@@ -133,10 +226,6 @@ local function makeMovable()
 end
 
 local function buildPanel()
-    for _, line in ipairs(LINES) do
-        if not line.setting or ns.db[line.setting] then table.insert(shownLines, line) end
-    end
-
     panel = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     panel:SetScale(ns.db.scale)
     local point, screenPoint, x, y = unpack(ns.db.point)
@@ -154,25 +243,21 @@ local function buildPanel()
     panel:SetBackdropColor(0.05, 0.05, 0.07, ns.db.bgAlpha)
     panel:SetBackdropBorderColor(0.8, 0.65, 0.25)
 
-    addText(0, "LEFT", "GameFontNormal"):SetText("Tankadin Forever")
+    local title = addText("GameFontNormal", PINK)
+    title:SetPoint("TOPLEFT", PADDING, -PADDING)
+    title:SetText("Tankadin")
 
-    -- Long names get cut off instead of running out of the panel
-    opponentText = addText(1, "LEFT", "GameFontHighlightSmall")
-    opponentText:SetWidth(WIDTH - 2 * PADDING)
-    opponentText:SetJustifyH("LEFT")
+    -- Long names get cut off instead of running into the title
+    opponentText = addText("GameFontHighlightSmall", WHITE)
+    opponentText:SetPoint("TOPRIGHT", -PADDING, -PADDING - 1)
+    opponentText:SetWidth(WIDTH - 2 * PADDING - 60)
+    opponentText:SetJustifyH("RIGHT")
     opponentText:SetWordWrap(false)
 
-    local place = 2 -- below the title and your opponent
-    for i, line in ipairs(shownLines) do
-        if line.newSection then
-            addDivider(place)
-            place = place + 0.5 -- the gap is half a line
-        end
-        if line.label then addText(place, "LEFT", "GameFontNormalSmall"):SetText(line.label) end
-        valueTexts[i] = addText(place, line.label and "RIGHT" or "LEFT", "GameFontHighlightSmall")
-        place = place + 1
+    for _, line in ipairs(LINES) do
+        addRow(line)
     end
-    panel:SetSize(WIDTH, 2 * PADDING + place * LINE_HEIGHT)
+    arrange()
 
     ns.buildIcons(panel)
 end
@@ -188,23 +273,20 @@ local function drawLive(line, text)
     return true
 end
 
-local function drawLine(line, text, value, cap)
-    if drawLive(line, text) then return end
-    local words = value and line.format:format(value) or "?"
-    if cap then words = ("%s / %g%%"):format(words, cap) end
-    text:SetText(words)
+-- Picks the color for a number the game isn't hiding.
+local function pickColor(line, value, second)
+    if line.from and ns.isFrozen(line.from) then return ns.FROZEN end
+    if not value then return WHITE end
+    if line.goal and second and value >= second - ROUNDING then return GREEN end
+    if line.zeroIsGood then return value == 0 and GREEN or RED end
+    return line.color or WHITE
+end
 
-    if line.from and ns.isFrozen(line.from) then
-        text:SetTextColor(unpack(ns.FROZEN))
-    elseif value and cap and value >= cap - ROUNDING then
-        text:SetTextColor(0.3, 1, 0.3)
-    elseif not value or not line.zeroIsGood then
-        text:SetTextColor(1, 1, 1)
-    elseif value == 0 then
-        text:SetTextColor(0.3, 1, 0.3)
-    else
-        text:SetTextColor(1, 0.3, 0.3)
-    end
+local function drawLine(line, text, value, second)
+    if drawLive(line, text) then return end
+    local known = value and (second or not line.second)
+    text:SetText(known and line.format:format(value, second) or "?")
+    text:SetTextColor(unpack(pickColor(line, value, second)))
 end
 
 -- Draws the line that says who you're up against, and returns their level. The name
@@ -226,15 +308,18 @@ local function draw()
     values.damageReduction = ns.damageReduction(sheet.armor, level)
     values.effectiveHealth =
         ns.effectiveHealth(sheet.health, values.damageReduction, ns.furyReduction())
-    values.blockValue = sheet.blockValue
+    values.blockValue, values.armor = sheet.blockValue, sheet.armor
+    values.defense, values.health = sheet.defense, sheet.health
+    values.crushGapWithHolyShield = ns.crushGapWithHolyShield(sheet, level)
 
     local threat = ns.readThreat()
     values.holyDamage, values.hit, values.spellHit = threat.holyDamage, threat.hit, threat.spellHit
     values.hitCap, values.spellHitCap = ns.hitCaps(sheet.level, level)
     values.resistances = ns.readResistances()
 
-    for i, line in ipairs(shownLines) do
-        drawLine(line, valueTexts[i], values[line.key], values[line.cap])
+    for _, row in ipairs(rows) do
+        local line = row.line
+        if row.shown then drawLine(line, row.value, values[line.key], values[line.second]) end
     end
 
     ns.drawIcons()
@@ -255,6 +340,9 @@ end
 -- Most events mean that a number has changed. Two of them come all the time, and
 -- usually change nothing.
 local function onEvent(_, event)
+    -- You may have just learned Holy Shield
+    if event == "SPELLS_CHANGED" and not InCombatLockdown() then arrange() end
+
     if event == "PLAYER_TARGET_CHANGED" then
         checkOpponent()
     elseif event ~= "UNIT_AURA" or ns.canSeeBuffs() then
@@ -267,8 +355,8 @@ end
 -- later, and another mob can turn on you. So keep looking.
 local function lookAgain()
     checkOpponent()
-    for i, line in ipairs(shownLines) do
-        drawLive(line, valueTexts[i])
+    for _, row in ipairs(rows) do
+        if row.shown then drawLive(row.line, row.value) end
     end
 end
 
@@ -300,7 +388,11 @@ local events = CreateFrame("Frame")
 events:SetScript("OnEvent", onEvent)
 
 local function wake()
-    if not panel then buildPanel() end
+    if panel then
+        arrange()
+    else
+        buildPanel()
+    end
     panel:Show()
     ticker = C_Timer.NewTicker(0.2, lookAgain)
     draw()

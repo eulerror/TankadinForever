@@ -204,13 +204,26 @@ describe("reading your resistances", function()
     it("puts all five in one text", function()
         local ns = wow.loadAddon("PALADIN")
         wow.setResistances({ [2] = 20, [4] = 115, [6] = 5 })
-        -- Leave out everything about the icons but their names
-        local text = ns.readResistances():gsub("|TInterface\\Icons\\Spell_(%w+_%w+):.-|t", "%1")
-        assert.equal(
-            "Fire_SealOfFire 20   Nature_ProtectionformNature 0   Frost_WizardMark 115   "
-                .. "Shadow_SealOfKings 0   Nature_StarFall 5",
-            text
-        )
+        wow.setIcons()
+        -- Leave out everything about the icons but the school
+        local text = ns.readResistances():gsub("<(%a+).->", "%1")
+        assert.equal("Fire 20   Nature 0   Frost 115   Shadow 0   Arcane 5", text)
         assert.is_false(ns.isFrozen({ "resistances" }))
+    end)
+
+    it("cuts the frame off the icons", function()
+        local ns = wow.loadAddon("PALADIN")
+        wow.setResistances({})
+        wow.setIcons()
+        -- The icon is 512 wide and 1024 high, and a bit over a fifth goes on each side
+        assert.truthy(ns.readResistances():find("<Fire 1131-1428 215-808>", 1, true))
+    end)
+
+    it("uses words if the game doesn't have the icons", function()
+        local ns = wow.loadAddon("PALADIN")
+        wow.setResistances({})
+        wow.setIcons()
+        _G.C_Texture.GetAtlasInfo = function() end
+        assert.equal("Fire 0   Nature 0   Frost 0   Shadow 0   Arcane 0", ns.readResistances())
     end)
 end)

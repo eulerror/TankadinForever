@@ -47,24 +47,39 @@ function ns.attackTable(sheet, opponentLevel)
         block = shift(sheet.block, points),
         -- The other way around: more defense means fewer crits
         crit = sheet.defense and shift(BASE_CRIT, sheet.defense - mobSkill),
-        missingDefense = sheet.defense and math.max(0, mobSkill + CRIT_CAP - sheet.defense),
+        neededDefense = mobSkill + CRIT_CAP, -- with this much, it can't crit you
     }
+    if chances.miss and chances.dodge and chances.parry then
+        chances.avoidance = chances.miss + chances.dodge + chances.parry
+    end
     chances.crushGap = crushGap(chances, opponentLevel - sheet.level)
     return chances
+end
+
+-- Returns how much your gear alone is short of the crush cap, even while Holy Shield or
+-- Redoubt is up.
+local function usualCrushGap(sheet, opponentLevel)
+    return ns.attackTable({
+        level = sheet.level,
+        defense = sheet.defense,
+        dodge = sheet.dodge,
+        parry = sheet.parry,
+        block = sheet.usualBlock,
+    }, opponentLevel).crushGap
+end
+
+-- Returns how much you're short of the crush cap with Holy Shield up, whether it is or not.
+function ns.crushGapWithHolyShield(sheet, opponentLevel)
+    local gap = usualCrushGap(sheet, opponentLevel)
+    if not gap or sheet.usualBlock == 0 then return gap end -- you can't cast it without a shield
+    return math.max(0, gap - ns.HOLY_SHIELD_BLOCK)
 end
 
 -- Can your gear reach the crush cap against a boss? Returns how much is still missing with
 -- your gear alone, with Holy Shield, and with Redoubt on top, like
 -- { { label = "Your gear", gap = 68.64 }, ... }. It leaves out what you haven't learned.
 function ns.crushPlan(sheet)
-    local gap = ns.attackTable({
-        level = sheet.level,
-        defense = sheet.defense,
-        dodge = sheet.dodge,
-        parry = sheet.parry,
-        block = sheet.usualBlock,
-    }, sheet.level and sheet.level + ns.BOSS).crushGap
-
+    local gap = usualCrushGap(sheet, sheet.level and sheet.level + ns.BOSS)
     local plan = { { label = "Your gear", gap = gap } }
     if sheet.usualBlock == 0 then return plan end -- no shield, so nothing to add to
 

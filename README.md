@@ -20,6 +20,8 @@ Get it from [CurseForge](https://www.curseforge.com/wow/addons/tankadin-forever)
 
 It's all worked out against your target's level, so it's just as handy in the Deadmines as it is in front of Onyxia. That's also why it won't match your character sheet, which assumes you're fighting something your own level. Hover over the panel to see both.
 
+Curious where the numbers come from? They're all on [one page](docs/combat-rules.md), sources included.
+
 ## So what's in here?
 
 The same addon, rebuilt from scratch, one piece at a time. **The panel is back, but it's still leveling.** So far it shows your miss, dodge, parry and block, how often you get crit, how far you are from the crush cap, how much of a beating you can take, and your Holy damage and hit for threat, against your target. Without one, it's against the strongest mob that's hitting you, or one three levels above you if nothing is. An icon above the panel turns red when Righteous Fury is down, and you'll hear it when it drops. Next to it, you can see how long Holy Shield has left. In a fight, the game hides most of your stats from addons: blue numbers are live anyway, and grey ones are from before the pull. Stick with CurseForge until 1.0, and see the [milestones](https://github.com/eulerror/TankadinForever/milestones) for what's coming.
@@ -75,6 +77,7 @@ git clone https://github.com/eulerror/TankadinForever.git
 | `UI/Panel.lua` | Draws the panel, and keeps it up to date |
 | `UI/Options.lua` | The options page |
 | `spec/` | Tests that run outside the game |
+| `docs/combat-rules.md` | Every formula and spell number, and where it comes from |
 
 The files share one table, called `ns`. Anything one file needs from another goes in there.
 

@@ -5,6 +5,7 @@ package-as: TankadinForever
 ignore:
   - CONTRIBUTING.md
   - README.md
+  - docs
   - spec
   - stylua.toml
 

@@ -64,6 +64,11 @@ describe("the attack table", function()
         assertChances({ crushGap = 100 - 4.2 - 9.2 - 11.2 - 19.2 }, 64)
     end)
 
+    it("doesn't worry about crushes from players", function()
+        assert.equal(0, ns.attackTable(sheet, 63, true).crushGap)
+        assert.equal(0, ns.crushGapWithHolyShield(sheet, 63, true))
+    end)
+
     it("doesn't guess the crush cap with a number missing", function()
         sheet.parry = nil
         assert.is_nil(ns.attackTable(sheet, 63).crushGap)

@@ -22,17 +22,18 @@ end
 -- Every swing is one roll out of 100, and a crush only gets what miss, dodge,
 -- parry and block leave over. Returns how much they still have to fill. Against
 -- a boss each of them loses 0.6%, so you need 102.4% on the character sheet.
-local function crushGap(chances, levelsAbove)
-    if levelsAbove < CRUSH_LEVELS then return 0 end
+local function crushGap(chances, levelsAbove, isPlayer)
+    if isPlayer or levelsAbove < CRUSH_LEVELS then return 0 end
 
     local miss, dodge, parry, block = chances.miss, chances.dodge, chances.parry, chances.block
     if not (miss and dodge and parry and block) then return nil end
     return math.max(0, 100 - miss - dodge - parry - block)
 end
 
--- Takes what ns.readSheet() returns, and the level you're up against. A chance
--- is nil if the game has hidden what it needs since you logged in.
-function ns.attackTable(sheet, opponentLevel)
+-- Takes what ns.readSheet() returns, the level you're up against, and true if that's a
+-- player. They can't crush you. A chance is nil if the game has hidden what it needs since
+-- you logged in.
+function ns.attackTable(sheet, opponentLevel, isPlayer)
     if not sheet.level or not opponentLevel then return {} end
 
     -- Mobs have 5 skill for each level, and so does your sheet's pretend mob
@@ -52,25 +53,25 @@ function ns.attackTable(sheet, opponentLevel)
     if chances.miss and chances.dodge and chances.parry then
         chances.avoidance = chances.miss + chances.dodge + chances.parry
     end
-    chances.crushGap = crushGap(chances, opponentLevel - sheet.level)
+    chances.crushGap = crushGap(chances, opponentLevel - sheet.level, isPlayer)
     return chances
 end
 
 -- Returns how much your gear alone is short of the crush cap, even while Holy Shield or
 -- Redoubt is up.
-local function usualCrushGap(sheet, opponentLevel)
+local function usualCrushGap(sheet, opponentLevel, isPlayer)
     return ns.attackTable({
         level = sheet.level,
         defense = sheet.defense,
         dodge = sheet.dodge,
         parry = sheet.parry,
         block = sheet.usualBlock,
-    }, opponentLevel).crushGap
+    }, opponentLevel, isPlayer).crushGap
 end
 
 -- Returns how much you're short of the crush cap with Holy Shield up, whether it is or not.
-function ns.crushGapWithHolyShield(sheet, opponentLevel)
-    local gap = usualCrushGap(sheet, opponentLevel)
+function ns.crushGapWithHolyShield(sheet, opponentLevel, isPlayer)
+    local gap = usualCrushGap(sheet, opponentLevel, isPlayer)
     if not gap or sheet.usualBlock == 0 then return gap end -- you can't cast it without a shield
     return math.max(0, gap - ns.HOLY_SHIELD_BLOCK)
 end

@@ -422,7 +422,7 @@ function wow.setLevel(level)
 end
 
 -- Your target, like { level = 58 }, or nil for none. It's a hostile mob that's
--- alive, unless you add friendly, dead, kind or name. Any of them can be hidden.
+-- alive, unless you add friendly, dead, kind, name or player. Any of them can be hidden.
 function wow.setTarget(mob)
     units.target = mob
     _G.UnitExists = function(who)
@@ -436,6 +436,9 @@ function wow.setTarget(mob)
     end
     _G.UnitIsDead = function(who)
         return units[who] and units[who].dead or false
+    end
+    _G.UnitIsPlayer = function(who)
+        return units[who] and units[who].player or false
     end
     _G.UnitCanAttack = function(_, who)
         if not units[who] then return false end

@@ -144,7 +144,7 @@ local LINES = {
 }
 
 local panel, opponentText
-local shownLevel -- the one the numbers are for
+local shownLevel, shownPlayer -- who the numbers are for: their level, and if it's a player
 local rows = {} -- what's on the screen for each of LINES
 local ticker -- only runs while the addon is awake
 local shownScale -- the size the panel has right now
@@ -324,28 +324,28 @@ local function drawLine(line, text, value, second)
     text:SetTextColor(unpack(pickColor(line, value, second)))
 end
 
--- Draws the line that says who you're up against, and returns their level. The name
--- can be a hidden one, so all we can do with it is show it.
+-- Draws the line that says who you're up against, and returns their level and if they're a
+-- player. The name can be a hidden one, so all we can do with it is show it.
 local function drawOpponent()
-    local level, name = ns.readOpponent()
+    local level, name, isPlayer = ns.readOpponent()
     opponentText:SetText(("vs level %s %s"):format(level or "?", name))
-    return level
+    return level, isPlayer
 end
 
 local function draw()
     if not ticker then return end -- somebody asked for it just before we fell asleep
 
-    local level = drawOpponent()
-    shownLevel = level
+    local level, isPlayer = drawOpponent()
+    shownLevel, shownPlayer = level, isPlayer
 
     local sheet = ns.readSheet()
-    local values = ns.attackTable(sheet, level)
+    local values = ns.attackTable(sheet, level, isPlayer)
     values.damageReduction = ns.damageReduction(sheet.armor, level)
     values.effectiveHealth =
         ns.effectiveHealth(sheet.health, values.damageReduction, ns.furyReduction())
     values.blockValue, values.armor = sheet.blockValue, sheet.armor
     values.defense, values.health = sheet.defense, sheet.health
-    values.crushGapWithHolyShield = ns.crushGapWithHolyShield(sheet, level)
+    values.crushGapWithHolyShield = ns.crushGapWithHolyShield(sheet, level, isPlayer)
 
     local threat = ns.readThreat()
     values.holyDamage, values.hit, values.spellHit = threat.holyDamage, threat.hit, threat.spellHit
@@ -366,10 +366,11 @@ end
 -- before it starts hiding your stats, so drawing right away would be too early.
 local redraw = ns.oncePerFrame(draw)
 
--- The numbers only depend on the level. We can't tell if a hidden name has changed, so
--- the line with the name is drawn every time.
+-- The numbers only depend on the level, and on whether it's a player. We can't tell if a
+-- hidden name has changed, so the line with the name is drawn every time.
 local function checkOpponent()
-    if drawOpponent() ~= shownLevel then redraw() end
+    local level, isPlayer = drawOpponent()
+    if level ~= shownLevel or isPlayer ~= shownPlayer then redraw() end
 end
 
 -- Most events mean that a number has changed. Two of them come all the time, and

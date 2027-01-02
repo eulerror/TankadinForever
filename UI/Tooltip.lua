@@ -115,5 +115,8 @@ function ns.showTooltip(panel)
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine(creed, 0.8, 0.8, 0.8, true)
     end
+
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("Right-click for the options", 0.6, 0.6, 0.6)
     GameTooltip:Show()
 end

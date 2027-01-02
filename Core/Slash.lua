@@ -2,7 +2,7 @@
 local _, ns = ...
 if ns.dormant then return end
 
-local function say(text)
+function ns.say(text)
     print("|cffccaa44Tankadin Forever:|r " .. text)
 end
 
@@ -33,12 +33,12 @@ local function debug()
     local myLevel = ns.readSheet().level -- this also looks up what's hidden right now
     local level, name = ns.readOpponent()
     if issecretvalue(name) then name = "(its name is hidden)" end
-    say("version " .. ns.version)
-    say(("you're level %s, against level %s %s"):format(myLevel or "?", level or "?", name))
-    say("talents: " .. describeTalents())
-    if ns.shouldSleep() then say("asleep, because you're not Protection") end
-    say("hidden right now: " .. list(ns.hidden))
-    say("hidden since you logged in: " .. list(ns.everHidden))
+    ns.say("version " .. ns.version)
+    ns.say(("you're level %s, against level %s %s"):format(myLevel or "?", level or "?", name))
+    ns.say("talents: " .. describeTalents())
+    if ns.shouldSleep() then ns.say("asleep, because you're not Protection") end
+    ns.say("hidden right now: " .. list(ns.hidden))
+    ns.say("hidden since you logged in: " .. list(ns.everHidden))
 end
 
 SLASH_TANKADIN1 = "/tkd"
@@ -47,6 +47,6 @@ function SlashCmdList.TANKADIN(typed)
     if typed:lower():match("^%s*(%S*)") == "debug" then
         debug()
     else
-        say("type /tkd debug if a number looks wrong, and send me what it says.")
+        ns.say("type /tkd debug if a number looks wrong, and send me what it says.")
     end
 end

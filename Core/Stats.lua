@@ -57,9 +57,10 @@ function ns.readSheet()
 
     -- Only read block with a shield on. If you swap one in during a fight, you
     -- want the block you had with it, not a zero.
-    local block, blockValue = 0, 0
+    local block, usualBlock, blockValue = 0, 0, 0
     if C_PaperDollInfo.OffhandHasShield() then
         block = ns.readBlock()
+        usualBlock = ns.usualBlock()
         blockValue = ns.readStat("blockValue", GetShieldBlock())
     else
         ns.hidden.block, ns.hidden.blockValue = nil, nil -- it's zero, and we know it
@@ -74,6 +75,7 @@ function ns.readSheet()
         dodge = ns.readStat("dodge", GetDodgeChance()),
         parry = ns.readStat("parry", GetParryChance()),
         block = block,
+        usualBlock = usualBlock, -- without Holy Shield or Redoubt
         blockValue = blockValue, -- how much damage each block takes off
         armor = ns.readStat("armor", armor),
         health = ns.readStat("health", UnitHealthMax("player")),

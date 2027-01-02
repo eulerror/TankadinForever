@@ -100,3 +100,63 @@ describe("the attack table", function()
         assert.same({}, ns.attackTable(sheet, 60))
     end)
 end)
+
+describe("the plan for the crush cap", function()
+    local ns, sheet
+
+    before_each(function()
+        ns = wow.loadAddon("PALADIN")
+        -- 300 defense misses 4.4% against a boss, so this adds up to 42.6%
+        sheet = { level = 60, defense = 300, dodge = 10, parry = 12, block = 48, usualBlock = 18 }
+        wow.setKnownSpells({ 20925 })
+        wow.setTalents({ protection = { [20127] = 5 } })
+    end)
+
+    local function assertPlan(expected)
+        local plan = ns.crushPlan(sheet)
+        assert.equal(#expected, #plan)
+        for i, step in ipairs(expected) do
+            assert.equal(step[1], plan[i].label)
+            assert.near(step[2], plan[i].gap, 0.0001)
+        end
+    end
+
+    it("adds Holy Shield to your gear, and then Redoubt", function()
+        assertPlan({
+            { "Your gear", 57.4 },
+            { "With Holy Shield", 27.4 },
+            { "If Redoubt procs too", 0 },
+        })
+    end)
+
+    it("goes by your points in Redoubt", function()
+        wow.setTalents({ protection = { [20127] = 2 } })
+        assertPlan({
+            { "Your gear", 57.4 },
+            { "With Holy Shield", 27.4 },
+            { "If Redoubt procs too", 15.4 },
+        })
+    end)
+
+    it("leaves out what you haven't learned", function()
+        wow.setKnownSpells({})
+        assertPlan({ { "Your gear", 57.4 }, { "If Redoubt procs", 27.4 } })
+
+        wow.setTalents(nil)
+        assertPlan({ { "Your gear", 57.4 } })
+    end)
+
+    it("only has your gear without a shield", function()
+        sheet.block, sheet.usualBlock = 0, 0
+        assertPlan({ { "Your gear", 74.8 } })
+    end)
+
+    it("doesn't guess if your usual block is unknown", function()
+        sheet.usualBlock = nil
+        local plan = ns.crushPlan(sheet)
+        assert.equal(3, #plan)
+        for _, step in ipairs(plan) do
+            assert.is_nil(step.gap)
+        end
+    end)
+end)

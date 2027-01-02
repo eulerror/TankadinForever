@@ -140,6 +140,7 @@ describe("reading the character sheet", function()
             dodge = 10,
             parry = 12,
             block = 20,
+            usualBlock = 20,
             blockValue = 90,
             armor = 5000,
             health = 4000,

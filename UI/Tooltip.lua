@@ -30,6 +30,28 @@ function ns.explainDifference(myLevel, opponentLevel)
     return text:format(opponentLevel, change, "higher", "more")
 end
 
+-- Everything the crush cap is worked out from
+local CRUSH = { "defense", "defenseBonus", "dodge", "parry", "block" }
+
+local function addCrushPlan(sheet)
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("Crush cap against a boss")
+    for _, step in ipairs(ns.crushPlan(sheet)) do
+        local text = "?"
+        local red, green, blue = 1, 0.3, 0.3
+        if step.gap == 0 then
+            text = "reached"
+            red, green, blue = 0.3, 1, 0.3
+        elseif step.gap then
+            text = ("%.2f%% short"):format(step.gap)
+        end
+        if ns.isFrozen(CRUSH) then
+            red, green, blue = unpack(ns.FROZEN)
+        end
+        GameTooltip:AddDoubleLine(step.label, text, 1, 0.82, 0, red, green, blue)
+    end
+end
+
 -- Says how tough you are right after a Holy Strike. You can't count on that for every
 -- hit, so the panel leaves it out. Returns nil if Iron Creed does nothing for you.
 function ns.explainIronCreed(sheet, opponentLevel)
@@ -81,6 +103,8 @@ function ns.showTooltip(panel)
         -- The last one wraps the text, so the tooltip doesn't get a mile wide
         GameTooltip:AddLine(ns.explainDifference(sheet.level, level), 0.8, 0.8, 0.8, true)
     end
+
+    addCrushPlan(sheet)
 
     local creed = ns.explainIronCreed(sheet, level)
     if creed then

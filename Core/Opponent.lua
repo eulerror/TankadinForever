@@ -2,7 +2,7 @@
 local _, ns = ...
 if ns.dormant then return end
 
-local BOSS = 3 -- a skull boss counts as this many levels above you
+ns.BOSS = 3 -- a skull boss counts as this many levels above you
 local NAMEPLATES = 40 -- the most the game can show
 local ON_YOU = 2 -- from this threat on, a mob is hitting you and not somebody else
 
@@ -14,7 +14,7 @@ local function readMob(unit, myLevel)
     local level, kind = UnitLevel(unit), UnitClassification(unit)
     if issecretvalue(level) or issecretvalue(kind) then return nil end
     -- The game says -1 when it shows a skull instead of a level
-    if level < 1 or kind == "worldboss" then level = myLevel + BOSS end
+    if level < 1 or kind == "worldboss" then level = myLevel + ns.BOSS end
 
     local name = UnitName(unit)
     if not issecretvalue(name) and not name then name = "mob" end
@@ -66,7 +66,7 @@ end
 function ns.readOpponent()
     local myLevel = ns.readStat("level", UnitLevel("player"))
     if not myLevel then return nil, "mob" end -- hidden since you logged in
-    if ns.db.alwaysBoss then return myLevel + BOSS, "boss" end
+    if ns.db.alwaysBoss then return myLevel + ns.BOSS, "boss" end
 
     local level, name = findOpponent(myLevel)
     if level then last = { level = level, name = name } end

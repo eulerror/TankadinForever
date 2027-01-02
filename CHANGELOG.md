@@ -8,6 +8,8 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-02
+
 ### Added
 
 - The addon goes to sleep in Holy and Retribution, and wakes up when you switch back to Protection ([#37](https://github.com/eulerror/TankadinForever/issues/37))
@@ -70,7 +72,8 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 - Your settings are saved between sessions ([#2](https://github.com/eulerror/TankadinForever/issues/2))
 - The addon loads on paladins, and stays asleep on everyone else ([#1](https://github.com/eulerror/TankadinForever/issues/1))
 
-[Unreleased]: https://github.com/eulerror/TankadinForever/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/eulerror/TankadinForever/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/eulerror/TankadinForever/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/eulerror/TankadinForever/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/eulerror/TankadinForever/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/eulerror/TankadinForever/compare/v0.2.0...v0.3.0

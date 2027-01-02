@@ -155,6 +155,15 @@ function wow.setArmor(armor)
     end
 end
 
+-- Your resistances, by the game's number: 2 is fire, then nature, frost, shadow and
+-- arcane. The character sheet shows the third number it gives.
+function wow.setResistances(resistances)
+    _G.UnitResistance = function(who, school)
+        assert(who == "player")
+        return 1, 2, resistances[school] or 0, 3
+    end
+end
+
 -- How much damage a block takes off.
 function wow.setBlockValue(value)
     _G.GetShieldBlock = function()

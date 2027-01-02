@@ -81,3 +81,29 @@ function ns.readSheet()
         health = ns.readStat("health", UnitHealthMax("player")),
     }
 end
+
+-- The game numbers them from 2 to 6, in this order.
+local RESISTANCE_ICONS = {
+    "Spell_Fire_SealOfFire", -- Fire Resistance Aura
+    "Spell_Nature_ProtectionformNature", -- there's no aura for nature
+    "Spell_Frost_WizardMark", -- Frost Resistance Aura
+    "Spell_Shadow_SealOfKings", -- Shadow Resistance Aura
+    "Spell_Nature_StarFall", -- and none for arcane, so this is Arcane Missiles
+}
+-- How you put an icon in a text: 14 pixels big, and without the edge of the picture
+local ICON = "|TInterface\\Icons\\%s:14:14:0:0:64:64:5:59:5:59|t"
+
+-- Returns your resistances as a text, each with its icon in front. If the game hides
+-- them, the whole text is hidden too, but you can still put it on the screen.
+function ns.readResistances()
+    local parts, values = {}, {}
+    for i, icon in ipairs(RESISTANCE_ICONS) do
+        -- The third number is the one on your character sheet, with gear and buffs
+        local _, _, resistance = UnitResistance("player", i + 1)
+        table.insert(parts, ICON:format(icon) .. " %d")
+        table.insert(values, resistance)
+    end
+    local text = table.concat(parts, "   "):format(unpack(values))
+    ns.noteHidden("resistances", text)
+    return text
+end

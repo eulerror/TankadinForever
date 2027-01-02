@@ -13,7 +13,8 @@ local CRUSH = { "defense", "defenseBonus", "dodge", "parry", "block" }
 -- With zeroIsGood, a line is green at zero and red above it. While the game hides
 -- your stats, a line with live keeps showing what that function returns, and the
 -- others turn grey if they're worked out from a hidden one. With cap, a line also says
--- how much you need. With setting, it's only there if that setting is on.
+-- how much you need. With setting, it's only there if that setting is on. Without a
+-- label, the value gets the whole line.
 local LINES = {
     { label = "Miss", key = "miss", format = PERCENT, from = DEFENSE },
     { label = "Dodge", key = "dodge", format = PERCENT, live = GetDodgeChance },
@@ -64,6 +65,12 @@ local LINES = {
         format = PERCENT,
         from = { "spellHit", "spellHitRating" },
         setting = "showThreat",
+    },
+    {
+        key = "resistances",
+        format = "%s",
+        live = ns.readResistances,
+        setting = "showResist",
     },
 }
 
@@ -131,8 +138,8 @@ local function buildPanel()
     opponentText:SetWordWrap(false)
 
     for i, line in ipairs(shownLines) do
-        addText(1 + i, "LEFT", "GameFontNormalSmall"):SetText(line.label)
-        valueTexts[i] = addText(1 + i, "RIGHT", "GameFontHighlightSmall")
+        if line.label then addText(1 + i, "LEFT", "GameFontNormalSmall"):SetText(line.label) end
+        valueTexts[i] = addText(1 + i, line.label and "RIGHT" or "LEFT", "GameFontHighlightSmall")
     end
 
     ns.buildIcons(panel)
@@ -192,6 +199,7 @@ local function draw()
     local threat = ns.readThreat()
     values.holyDamage, values.hit, values.spellHit = threat.holyDamage, threat.hit, threat.spellHit
     values.hitCap, values.spellHitCap = ns.hitCaps(sheet.level, level)
+    values.resistances = ns.readResistances()
 
     for i, line in ipairs(shownLines) do
         drawLine(line, valueTexts[i], values[line.key], values[line.cap])

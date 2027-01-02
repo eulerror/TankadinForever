@@ -13,6 +13,10 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 - Your Holy damage, and your melee and spell hit next to what you need against your target. If you have expertise, it's in the tooltip ([#39](https://github.com/eulerror/TankadinForever/issues/39))
 - Your resistances, all five on one line. Off by default, so turn them on when the boss breathes fire ([#40](https://github.com/eulerror/TankadinForever/issues/40))
 
+### Changed
+
+- Thin lines between the sections of the panel, so you find a number faster ([#103](https://github.com/eulerror/TankadinForever/issues/103))
+
 ## [0.6.0] - 2027-01-02
 
 ### Added

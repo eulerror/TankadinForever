@@ -75,6 +75,11 @@ function ns.crushGapWithHolyShield(sheet, opponentLevel)
     return math.max(0, gap - ns.HOLY_SHIELD_BLOCK)
 end
 
+-- Returns how much block Redoubt adds when it procs, in percent.
+function ns.redoubtBlock()
+    return (ns.readTalent(ns.REDOUBT) or 0) * REDOUBT_PER_POINT
+end
+
 -- Can your gear reach the crush cap against a boss? Returns how much is still missing with
 -- your gear alone, with Holy Shield, and with Redoubt on top, like
 -- { { label = "Your gear", gap = 68.64 }, ... }. It leaves out what you haven't learned.
@@ -91,10 +96,10 @@ function ns.crushPlan(sheet)
     local hasHolyShield = ns.holyShieldRank() ~= nil
     if hasHolyShield then add("With Holy Shield", ns.HOLY_SHIELD_BLOCK) end
 
-    local points = ns.readTalent(ns.REDOUBT) or 0
-    if points > 0 then
+    local redoubt = ns.redoubtBlock()
+    if redoubt > 0 then
         local label = hasHolyShield and "If Redoubt procs too" or "If Redoubt procs"
-        add(label, points * REDOUBT_PER_POINT)
+        add(label, redoubt)
     end
     return plan
 end

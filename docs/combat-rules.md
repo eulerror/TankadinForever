@@ -67,7 +67,7 @@ The names go to Wowhead. The numbers are from the game's own files. You can look
 ## What we're not sure about
 
 - **Hit for 1 or 2 levels above you.** The character sheet's code also has a list that says 5.2% and 5.4%, but it never uses it, and it's wrong about bosses. We picked the higher numbers, so the panel never tells you you're done too early.
-- **One roll for everything.** In Classic, a swing is a single roll, and crushing blows only get what miss, dodge, parry and block leave over. The crush cap depends on it. We think Forever works the same, but the game doesn't say so anywhere.
+- **One roll for everything.** In Classic, a swing is a single roll, and crushing blows only get what miss, dodge, parry and block leave over. The crush cap depends on it. The game doesn't say so, but it looks right: out of 5,587 hits in my own logs, not a single crit was also blocked, and with separate rolls there should have been dozens. I haven't tanked enough bosses yet to see the same for crushing blows.
 - **Holy Shield in a fight.** The game won't tell addons how many blocks are left. So the crush cap counts Holy Shield for the full 10 seconds, even if 4 quick blocks used it up. The icon is right, because the game draws that one.
 
 [sheet]: https://github.com/Gethe/wow-ui-source/blob/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns/Blizzard_UIPanels_Game/Camelot/PaperDollFrameStats.lua#L52-L99

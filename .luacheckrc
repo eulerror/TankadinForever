@@ -56,6 +56,7 @@ read_globals = {
     "UnitGUID",
     "UnitHealthMax",
     "UnitIsDead",
+    "UnitIsPlayer",
     "UnitLevel",
     "UnitName",
     "UnitResistance",

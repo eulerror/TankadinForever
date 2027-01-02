@@ -75,7 +75,7 @@ describe("picking who to measure against", function()
             { level = 59, threat = 2, name = "Abomination" },
             { level = 58, threat = 3, name = "Necromancer" },
         })
-        assert.same({ 59, "Abomination" }, { ns.readOpponent() })
+        assert.same({ 59, "Abomination", false }, { ns.readOpponent() })
 
         wow.setTarget({ level = 60, friendly = true, name = "Your healer" })
         assert.equal(59, ns.readOpponent())
@@ -98,7 +98,7 @@ describe("picking who to measure against", function()
 
     it("counts a skull that's hitting you as three levels above you", function()
         wow.setNameplates({ { level = -1, threat = 3, name = "Ragnaros" } })
-        assert.same({ 63, "Ragnaros" }, { ns.readOpponent() })
+        assert.same({ 63, "Ragnaros", false }, { ns.readOpponent() })
     end)
 
     it("stays with your last target of the fight if it can't see who's on you", function()
@@ -111,7 +111,7 @@ describe("picking who to measure against", function()
         wow.setTarget({ level = 58, name = "Ghoul" })
         ns.readOpponent()
         wow.setTarget({ level = 58, name = "Ghoul", dead = true })
-        assert.same({ 58, "Ghoul" }, { ns.readOpponent() })
+        assert.same({ 58, "Ghoul", false }, { ns.readOpponent() })
 
         wow.setFighting(false)
         assert.equal(63, ns.readOpponent())
@@ -161,11 +161,39 @@ describe("picking who to measure against", function()
         assert.is_true(rawequal(target, name))
     end)
 
+    it("knows an enemy player from a mob", function()
+        local function isPlayer()
+            return (select(3, ns.readOpponent()))
+        end
+        wow.setFighting(true)
+        wow.setTarget({ level = 63 })
+        assert.is_false(isPlayer())
+
+        wow.setTarget({ level = 63, player = true })
+        assert.is_true(isPlayer())
+
+        -- It still knows while they're hidden, and after they die
+        wow.setTarget({ level = wow.hiddenValue() })
+        assert.is_true(isPlayer())
+        wow.setTarget({ level = 63, player = true, dead = true })
+        assert.is_true(isPlayer())
+
+        wow.setNameplates({ { level = 60, threat = 3 } })
+        assert.is_false(isPlayer())
+        wow.setNameplates({ { level = 60, threat = 3, player = true } })
+        assert.is_true(isPlayer())
+    end)
+
+    it("takes it for a mob if the game won't say", function()
+        wow.setTarget({ level = 63, player = wow.hiddenValue() })
+        assert.same({ 63, "mob", false }, { ns.readOpponent() })
+    end)
+
     it("keeps the name with the level while the target's hidden", function()
         wow.setTarget({ level = 35, name = "Stitches" })
         ns.readOpponent()
 
         wow.setTarget({ level = wow.hiddenValue(), name = "Mor'Ladim" })
-        assert.same({ 35, "Stitches" }, { ns.readOpponent() })
+        assert.same({ 35, "Stitches", false }, { ns.readOpponent() })
     end)
 end)

@@ -11,6 +11,7 @@ This is a rebuild from scratch, so the numbers start over at 0.1.0. Everything u
 ### Fixed
 
 - If you turned off the Righteous Fury warning in the CurseForge version, the big text stays off too ([#49](https://github.com/eulerror/TankadinForever/issues/49))
+- The crush cap doesn't count against enemy players, because they can't crush you ([#118](https://github.com/eulerror/TankadinForever/issues/118))
 
 ## [0.7.0] - 2027-01-02
 

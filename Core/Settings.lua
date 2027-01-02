@@ -46,6 +46,12 @@ function ns.fillDefaults(settings, defaults)
     end
 end
 
+-- Up to 0.3.3, furySound was for the text too. So if you turned that off, you don't want
+-- either of them. Call this before filling in the defaults, or the text is on already.
+local function keepWarningOff(settings)
+    if settings.furySound == false and settings.furyText == nil then settings.furyText = false end
+end
+
 -- WoW reads the saved settings after it has run the addon's files, and then
 -- fires ADDON_LOADED. Before that, TankadinDB is always empty.
 local loader = CreateFrame("Frame")
@@ -56,6 +62,7 @@ loader:SetScript("OnEvent", function(self, _, loadedName)
     self:UnregisterEvent("ADDON_LOADED")
 
     TankadinDB = TankadinDB or {}
+    keepWarningOff(TankadinDB)
     ns.fillDefaults(TankadinDB, ns.defaults)
     ns.db = TankadinDB
 end)

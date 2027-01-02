@@ -18,6 +18,7 @@ Core\Opponent.lua
 Core\AttackTable.lua
 Core\Toughness.lua
 Core\Threat.lua
+Core\Pulls.lua
 Core\Slash.lua
 UI\Tooltip.lua
 UI\Icons.lua

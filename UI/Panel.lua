@@ -384,6 +384,7 @@ local function onEvent(_, event)
         fighting = true
         updateShown()
         ns.savePull()
+        ns.checkFuryAtPull()
     elseif event == "PLAYER_REGEN_ENABLED" then
         fighting = false
         if changedInFight then applyLook() end

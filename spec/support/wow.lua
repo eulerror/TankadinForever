@@ -4,7 +4,7 @@ local wow = {}
 
 local frames
 local myLevel, units, inFight
-local sounds, texts, timers, clock
+local sounds, played, texts, timers, clock
 
 wow.CLOCK_START = 1000000 -- what time() says when the addon loads
 
@@ -66,7 +66,7 @@ end
 -- Returns the table they share.
 function wow.loadAddon(class)
     frames = {}
-    sounds, texts, timers, clock = {}, {}, {}, 0
+    sounds, played, texts, timers, clock = {}, {}, {}, {}, 0
     _G.GetTime = function()
         return clock
     end
@@ -316,6 +316,10 @@ function wow.setBuffs(buffs, options)
         end,
     }
     _G.Enum = { UnitAuraSoundTrigger = { Removed = "when it drops" } }
+    _G.SOUNDKIT = { RAID_WARNING = "raid warning" }
+    _G.PlaySound = function(sound)
+        table.insert(played, sound)
+    end
 end
 
 -- The texts on your screen right now.
@@ -344,6 +348,11 @@ end
 -- The buffs the game plays a sound for, by number.
 function wow.auraSounds()
     return sounds
+end
+
+-- The sounds the addon has played itself.
+function wow.playedSounds()
+    return played
 end
 
 -- Your points in each talent, by tree and number, like { protection = { [20468] = 3 } },

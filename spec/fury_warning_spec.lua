@@ -146,6 +146,80 @@ describe("the Righteous Fury warning", function()
         assert.same({ 25780 }, wow.auraSounds())
     end)
 
+    describe("when you pull", function()
+        local function assertPlayed(sounds)
+            assert.same(sounds, wow.playedSounds())
+        end
+
+        -- The game tells us just before it hides your buffs
+        local function pull(buffs)
+            setFury(buffs)
+            ns.checkFuryAtPull()
+            setFury(buffs, hidden)
+        end
+
+        it("warns you once if it's down", function()
+            pull(down)
+            assertWarned()
+            assertPlayed({ "raid warning" })
+
+            wow.wait(10)
+            assertQuiet()
+            setFury(down) -- the fight is over
+            assertQuiet()
+            assertPlayed({ "raid warning" })
+        end)
+
+        it("warns you again at the next pull", function()
+            pull(down)
+            pull(down)
+            assertPlayed({ "raid warning", "raid warning" })
+        end)
+
+        it("is quiet if it's up", function()
+            pull(up)
+            assertQuiet()
+            assertPlayed({})
+        end)
+
+        it("is quiet if the game is already hiding it", function()
+            setFury(down, hidden)
+            ns.checkFuryAtPull()
+            assertQuiet()
+            assertPlayed({})
+        end)
+
+        it("leaves you alone without Holy Shield", function()
+            wow.setKnownSpells({})
+            pull(down)
+            assertQuiet()
+            assertPlayed({})
+        end)
+
+        it("only plays the sound if that's all you want", function()
+            ns.db.furyText = false
+            pull(down)
+            assertQuiet()
+            assertPlayed({ "raid warning" })
+        end)
+
+        it("only shows the text if that's all you want", function()
+            ns.db.furySound = false
+            pull(down)
+            assertWarned()
+            assertPlayed({})
+        end)
+
+        it("takes the text away when you cast it, even though the buff is hidden", function()
+            ns.startFuryWarning()
+            pull(down)
+            wow.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "the cast's own number", 635)
+            assertWarned()
+            wow.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "the cast's own number", 25780)
+            assertQuiet()
+        end)
+    end)
+
     describe("when you switch specs", function()
         local function cast(event, spell)
             wow.fire(event, "player", "the cast's own number", spell or 63644)
